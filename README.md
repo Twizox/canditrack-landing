@@ -24,7 +24,11 @@ Seul l’opérateur autorisé exécute `npm run report` avec le même dossier pr
 
 Pour un essai technique isolé, définir `CT_MODE=test` et un dossier privé temporaire distinct côté API. Démarrer Vite avec `VITE_LOCAL_TEST=yes` sur 127.0.0.1, port 5175. La base de simulation accepte uniquement le domaine réservé `example.invalid`. Aucun essai technique sur le serveur de campagne.
 
-## Publication manuelle
+## Démonstration publique
+
+Le workflow manuel « Démonstration publique sans collecte » déploie uniquement le fichier autonome sur [GitHub Pages](https://twizox.github.io/canditrack-landing/). Il désactive la collecte et bloque les envois réseau du formulaire dans le navigateur. La démonstration et la campagne partagent cette adresse. Relancer la démonstration après le lancement de la campagne remplacerait la campagne.
+
+## Publication manuelle de la campagne
 
 1. Confirmer la fiche signée, les dates réelles, la méthode de comptage, la transcription et l’autorisation de diffusion de V03, puis les mentions RGPD. Le test doit durer au moins trois semaines. Conserver les justificatifs hors du dépôt.
 2. Compléter `src/validation.json` uniquement avec les informations destinées au public. Utiliser des dates ISO avec fuseau, une fin exclusive, une URL de contact HTTPS et la racine HTTPS de l’API sans barre finale. Renseigner la notice de comptage avant l’enregistrement de la première réponse. Les champs booléens ne remplacent pas les validations humaines.

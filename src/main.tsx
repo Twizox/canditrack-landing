@@ -49,7 +49,7 @@ function Privacy() {
       <p>Responsable du traitement — {config.controller}. <a href={config.contactUrl}>Contacter le responsable <ArrowUpRight size={14}/></a></p>
       <p>{config.purpose} {config.basis}</p><p>{config.countingNotice}</p>
       <p>{config.recipients} {config.retention}</p><p>{config.rights}</p>
-    </div> : <p className="notice">{localTest ? 'Essai technique enregistré dans la base locale de simulation.' : 'Aperçu privé sans collecte. Les mentions sur le traitement des données restent à valider avant l’ouverture de la liste d’attente.'}</p>}
+    </div> : <p className="notice">{localTest ? 'Essai technique enregistré dans la base locale de simulation.' : 'Cette démonstration n’envoie et n’enregistre aucune réponse. La liste d’attente est encore fermée.'}</p>}
   </details>
 }
 

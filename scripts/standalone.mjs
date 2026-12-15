@@ -22,6 +22,7 @@ if (process.env.VITE_RELEASE !== 'yes') {
   } finally { await vite.close() }
 }
 const html = source
+  .replace('<head>', initial ? `<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">` : '<head>')
   .replace(/<script id="local-open">[\s\S]*?<\/script>/,'')
   .replace(/<div id="root">[\s\S]*?<\/div>/,match=>initial?'<div id="root">'+initial+'</div>':match)
   .replace(style[0],()=>'<style>'+css+'</style>')

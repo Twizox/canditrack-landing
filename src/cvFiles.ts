@@ -1,5 +1,5 @@
 import { unzipSync, strFromU8 } from 'fflate'
-import { jsPDF } from 'jspdf'
+import type { jsPDF } from 'jspdf'
 import reader from 'pdfjs-dist/build/pdf.min.mjs?raw'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?raw'
 
@@ -51,36 +51,24 @@ export async function readDocument(file:File){
   return text.trim()
 }
 
-export function exportPDF(text:string,company:string){
-  const pdf=new jsPDF({unit:'mm',format:'a4',compress:true})
-  const lines=text.trim().normalize('NFC').replace(/\u202f|\u00a0/g,' ').split('\n')
-  const heading=/^(expériences?.*|formation(s)?|profil|compétences.*|projets.*|parcours.*|langues.*|centres d’intérêt|certifications?|loisirs|coordonnées|diplômes?)\s*:?$/i
-  let y=24
-  function page(){
-    pdf.setFillColor('#6940d3').rect(0,0,210,3,'F')
-    pdf.setDrawColor('#e5deef').line(18,280,192,280)
-    pdf.setFont('helvetica','normal').setFontSize(9).setTextColor('#665979').text(String(pdf.getNumberOfPages()),192,287,{align:'right'})
-  }
-  page()
-  lines.forEach((value,i)=>{
-    const line=value.trim()
-    if(!line){y+=3;return}
-    const title=i===0, goal=line.startsWith('Objectif ·'), section=!title&&line.length<60&&heading.test(line)
-    const size=title?24:goal?14:section?12:10.7
-    if(section)y+=4
-    const style=()=>{
-      pdf.setFont('helvetica',title||section||goal?'bold':'normal').setFontSize(size).setTextColor(section||goal?'#6236bb':'#282238')
-    }
-    style()
-    const rows=pdf.splitTextToSize(line,173) as string[]
-    const step=size*.49
-    if(y+Math.min(rows.length,3)*step+(section?8:0)>277){pdf.addPage();page();style();y=21}
-    for(const row of rows){
-      if(y>274){pdf.addPage();page();style();y=21}
-      pdf.text(row,18,y)
-      y+=step
-    }
-    y+=section?1.5:1
-  })
-  pdf.save('CV-'+company.replace(/[^\p{L}0-9-]+/gu,'-').slice(0,60)+'.pdf')
+let renderer:Promise<typeof import('pdfjs-dist')>|undefined
+export async function renderPreview(doc:jsPDF,canvas:HTMLCanvasElement,num:number){
+  renderer??=(async()=>{
+    const url=moduleURL(reader)
+    try{
+      const library=await import(/* @vite-ignore */ url) as typeof import('pdfjs-dist')
+      library.GlobalWorkerOptions.workerSrc=moduleURL(worker)
+      return library
+    }finally{URL.revokeObjectURL(url)}
+  })()
+  const pdf=await renderer
+  const loading=pdf.getDocument({data:new Uint8Array(doc.output('arraybuffer')),useSystemFonts:true,disableFontFace:false})
+  try{
+    const file=await loading.promise
+    const page=await file.getPage(num)
+    const viewport=page.getViewport({scale:1.75})
+    canvas.width=Math.round(viewport.width)
+    canvas.height=Math.round(viewport.height)
+    await page.render({canvas,viewport}).promise
+  }finally{await loading.destroy()}
 }

@@ -27,6 +27,9 @@ export const examples:Offer[] = [
   {id:'admin',company:'Opale Réseaux',position:'Administrateur systèmes et réseaux',city:'Rennes',mode:'Sur site',duration:'24 mois',
     description:'Accompagnez les équipes dans le déploiement des postes de travail. Suivez les incidents, documentez les procédures de sauvegarde et assurez le support des utilisateurs.',
     skills:['Linux','Windows Server','Active Directory','Support','Réseaux','PowerShell']},
+  {id:'cloud',company:'Cobalt',position:'Ingénieur cloud',city:'Toulouse',mode:'Hybride',duration:'24 mois',description:'Participez au déploiement des applications et à la supervision des services. Automatisez les mises en production et documentez la plateforme.',skills:['Linux','Docker','Python','Git','AWS']},
+  {id:'rh',company:'Maison Lierre',position:'Chargé de recrutement',city:'Lyon',mode:'Sur site',duration:'12 mois',description:'Rédigez les annonces, organisez les entretiens et préparez les dossiers d’intégration de nos nouvelles recrues.',skills:['Recrutement','Excel','Communication','Rédaction']},
+  {id:'sales',company:'Épure',position:'Commercial B2B',city:'Paris',mode:'Hybride',duration:'12 mois',description:'Accompagnez les prospects de la première prise de contact à la signature. Tenez la base clients à jour et préparez les propositions commerciales.',skills:['Prospection','CRM','Vente','Relation client']},
 ]
 export const sample = `Camille Martin
 Lyon · Disponible en septembre
@@ -49,7 +52,13 @@ Langues
 Français et anglais`
 const keywords = [...new Set([...examples.flatMap(o=>o.skills),'JavaScript','Java','C#','C++','PHP','Node.js','Vue.js','Angular','WordPress','Docker','Kubernetes','AWS','Azure','HTML','Sass','Django','Laravel','Spring','PostgreSQL','MySQL','MongoDB','API REST','GraphQL','Flutter','Swift','Kotlin','Next.js','Tailwind CSS','React Native','Illustrator','Photoshop','InDesign','Adobe XD','Notion','Scrum','Communication','Vente','Prospection','CRM','Comptabilité','Logistique','Recrutement','Relation client','Anglais','Espagnol','Allemand','PowerPoint','Tableau','Analyse de données','Machine learning','Cybersécurité','Maintenance','Autonomie','Travail en équipe'])]
 export const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9+#]+/g,' ').trim()
-export const contains=(text:string,skill:string)=>(' '+normalize(text)+' ').includes(' '+normalize(skill)+' ')
+export function contains(text:string,skill:string){
+  const phrase=normalize(skill)
+  let value=normalize(text)
+  if(phrase==='tableau')value=value.replace(/\btableau (de|des|du|en|sur|pour|interactif|comparatif)\b/g,'')
+  if(phrase==='reseaux')value=value.replace(/\breseaux sociaux\b/g,'')
+  return (' '+value+' ').includes(' '+phrase+' ')
+}
 export function parseSkills(text:string){
   return keywords.filter(k=>contains(text,k)).sort((a,b)=>normalize(text).indexOf(normalize(a))-normalize(text).indexOf(normalize(b)))
 }
@@ -60,23 +69,4 @@ export function findEvidence(cv:string,skills:string[]){
     return {skill,line:candidates.find(l=>l.length>45)??candidates[0]??''}
   })
 }
-export function prepare(cv:string,position:string,skills:string[],highlights:string[]){
-  const [name,...rest]=cv.trim().replace(/\r/g,'').split('\n')
-  const heading=/^(expériences?( professionnelles?| et projets)?|projets?( personnels?| académiques?)?|formations?|compétences.*|langues|profil|parcours.*|certifications?|loisirs|centres d’intérêt)\s*:?$/i
-  const firstHeading=rest.findIndex(l=>heading.test(l.trim()))
-  const headerEnd=firstHeading>=0 && firstHeading<6 ? firstHeading : Math.max(0,rest.findIndex(l=>!/@|\d{2}[ .-]\d{2}|https?:|linkedin|github|disponible/i.test(l)))
-  const contact=rest.slice(0,headerEnd)
-  const sections:string[][]=[]
-  for(const line of rest.slice(headerEnd)){
-    if(!sections.length||heading.test(line.trim()))sections.push([])
-    sections[sections.length-1].push(line)
-  }
-  const body=sections.map(section=>{
-    if(!/^(expériences?|projets?)/i.test(section[0]))return section.join('\n')
-    const blocks=section.slice(1).join('\n').trim().split(/\n\s*\n/)
-    const score=(block:string)=>skills.filter(s=>contains(block,s)).length+
-      (highlights.some(s=>block.includes(s))?100:0)
-    return section[0]+'\n'+blocks.sort((a,b)=>score(b)-score(a)).join('\n\n')
-  })
-  return [name,'Objectif · '+position,...contact,...(skills.length?['','Compétences ciblées',skills.join(' • ')]:[]),'',...body].join('\n').replace(/\n{3,}/g,'\n\n')
-}
+export const isExample=(offer:Offer)=>examples.some(o=>o.id===offer.id)

@@ -15,11 +15,11 @@ export const routes = [
   { path:'#entretiens', name:'Entretiens', icon:CalendarDays },
 ]
 const stages = ['À préparer','Envoyée','Relancée','Entretien','Offre reçue','Terminée'] as const
-type Job = {id:string, company:string, position:string, city:string, stage:number, date:string, meeting:string, notes:string, offer?:Offer}
+type Job = {id:string, company:string, position:string, city:string, stage:number, date:string, meeting:string, notes:string, offer:Offer}
 type Task = {id:string, job:string, title:string, due:string, done:boolean}
 type Data = {jobs:Job[],tasks:Task[]}
 type Modal = {type:'job',job:Job}|{type:'task',task:Task}|{type:'reset'}
-const storage = 'ct:demo:v1'
+const storage = 'ct:demo:v2'
 const today = (n=0) => {
   const d = new Date()
   d.setDate(d.getDate()+n)
@@ -28,17 +28,13 @@ const today = (n=0) => {
 const pretty = (date:string) => date===today()?'Aujourd’hui':date===today(1)?'Demain':
   new Date(date+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:date.slice(0,4)!==today().slice(0,4)?'numeric':undefined})
 const uuid = () => crypto.randomUUID()
-const blank = ():Job => ({id:uuid(),company:'',position:'',city:'',stage:0,date:today(),meeting:'',notes:''})
+const fromOffer = (offer:Offer):Job=>({id:uuid(),company:offer.company,position:offer.position,city:offer.city,offer,stage:0,date:today(),meeting:'',notes:''})
 function examples():Data {
-  const jobs = [
-    {company:'Luma Studio',position:'Designer UX/UI',city:'Paris',stage:3,meeting:today(1)+'T10:30',notes:'Visio avec l’équipe design. Préparer deux projets du portfolio.'},
-    {company:'Orbite',position:'Développeur front-end',city:'Lyon',stage:1},
-    {company:'Mistral & Co',position:'Chef de projet digital',city:'Nantes',stage:0},
-    {company:'Pollen',position:'Product designer',city:'Paris',stage:2},
-    {company:'Néon Labs',position:'Développeur web',city:'Bordeaux',stage:3,meeting:today(5)+'T14:00',notes:'Entretien technique en visioconférence.'},
-    {company:'Sillage',position:'Assistant marketing',city:'Lille',stage:1},
-    {company:'Alto',position:'Webdesigner',city:'Rennes',stage:5},
-  ].map((item,i)=>({...blank(),id:String(i),date:today(-[6,8,1,13,5,3,21][i]),...item}))
+  const jobs = ['design','cloud','project','marketing','rh'].map((offerId,i)=>({
+    ...fromOffer(catalog.find(o=>o.id===offerId)!),id:String(i),stage:[3,1,0,2,3][i],
+    date:today(-[6,8,1,13,5][i]),meeting:i===0?today(1)+'T10:30':i===4?today(5)+'T14:00':'',
+    notes:i===0?'Visio avec l’équipe design. Préparer deux projets du portfolio.':''
+  }))
   const tasks = ['Relancer le recruteur','Préparer mon portfolio','Adapter mon CV à l’offre','Confirmer le créneau','Envoyer un mail de suivi'].map((title,i)=>({
     id:String(i),job:String([1,0,2,4,3][i]),title,due:today([0,0,1,3,-1][i]),done:i===4
   }))
@@ -47,7 +43,7 @@ function examples():Data {
 function restore():Data {
   try {
     const saved = JSON.parse(sessionStorage.getItem(storage) || 'null')
-    if(Array.isArray(saved?.jobs) && Array.isArray(saved?.tasks)) return saved
+    if(Array.isArray(saved?.jobs) && Array.isArray(saved?.tasks) && saved.jobs.every((j:Job)=>j.offer?.id)) return saved
   } catch { /* Stockage indisponible, la démo reste utilisable. */ }
   return examples()
 }
@@ -74,10 +70,19 @@ export function Workspace({route}:{route:string}){
   const [temporary,warn] = useState(false)
   const [target,setTarget] = useState<Offer|null>(null)
   const opportunities=route==='#offres'||route==='#smart-cv'
-  const tracked=(o:Offer)=>jobs.some(j=>j.position===o.position&&j.company===o.company)
+  const [imported,addOffers]=useState<Offer[]>(()=>{
+    try {return JSON.parse(sessionStorage.getItem('ct:offers:v2')||'[]')} catch {return []}
+  })
+  const allOffers=[...new Map([...catalog,...imported,...jobs.map(j=>j.offer)].map(o=>[o.id,o])).values()]
+  function remember(o:Offer){
+    const next=[o,...imported.filter(x=>x.id!==o.id)]
+    addOffers(next)
+    try {sessionStorage.setItem('ct:offers:v2',JSON.stringify(next))} catch {warn(true)}
+  }
+  const tracked=(o:Offer)=>jobs.some(j=>j.offer.id===o.id)
   function follow(o:Offer){
-    if(tracked(o)) return
-    const job={...blank(),company:o.company,position:o.position,city:o.city,offer:o}
+    if(tracked(o)||!allOffers.some(x=>x.id===o.id))return
+    const job=fromOffer(o)
     save({jobs:[job,...jobs],tasks:[{id:uuid(),job:job.id,title:'Finaliser ma candidature',due:today(),done:false},...tasks]})
     filterBy('active')
     search('')
@@ -102,7 +107,7 @@ export function Workspace({route}:{route:string}){
     (filter==='all'||(filter==='active'?j.stage!==5:String(j.stage)===filter)) &&
     [j.company,j.position,j.city].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const close=()=>edit(null)
-  const openJob=(job=blank())=>edit({type:'job',job})
+  const openJob=(job:Job)=>edit({type:'job',job})
   const openTask=(job=active[0]?.id)=>edit({type:'task',task:{id:uuid(),title:'',job,due:today(),done:false}})
   function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -110,16 +115,15 @@ export function Workspace({route}:{route:string}){
     const values=new FormData(e.currentTarget)
     const field=(name:string)=>String(values.get(name)??'').trim()
     if(modal.type==='job'){
-      const j={...modal.job,company:field('company'),position:field('position'),city:field('city'),date:field('date'),notes:field('notes'),meeting:field('meeting')}
-      if(!j.company || !j.position) return
+      const j={...modal.job,date:field('date'),notes:field('notes'),meeting:field('meeting')}
       const nextTasks=field('next') && j.stage!==5 ? [{id:uuid(),job:j.id,title:field('next'),due:field('due')||today(),done:false},...tasks] : tasks
-      save({jobs:jobs.some(x=>x.id===j.id)?jobs.map(x=>x.id===j.id?j:x):[j,...jobs],tasks:nextTasks})
+      save({jobs:jobs.map(x=>x.id===j.id?j:x),tasks:nextTasks})
     }else if(modal.type==='task'){
       const t={...modal.task,title:field('title'),job:field('job'),due:field('due')}
       if(!t.title || !t.job) return
       save({jobs,tasks:tasks.some(x=>x.id===t.id)?tasks.map(x=>x.id===t.id?t:x):[t,...tasks]})
       completed(t.done)
-    }else {save(examples());setTarget(null);location.hash='espace'}
+    }else {save(examples());addOffers([]);try{sessionStorage.removeItem('ct:offers:v2')}catch{warn(true)}setTarget(null);location.hash='espace'}
     filterBy('active')
     search('')
     close()
@@ -140,10 +144,8 @@ export function Workspace({route}:{route:string}){
       <span><strong>{j.company}</strong><small>{j.position}</small><small><Clock3 size={13}/>{pretty(j.meeting.slice(0,10))} à {j.meeting.slice(11,16)}</small></span>
       <ChevronRight size={17}/>
     </button>):<p className="empty">Aucun entretien prévu.</p>
-  const newAction=actions?()=>openTask():()=>openJob({...blank(),stage:route==='#entretiens'?3:0})
   const selected = modal?.type==='job'?modal.job:null
   const task=modal?.type==='task'?modal.task:null
-  const existing=selected && jobs.some(j=>j.id===selected.id)
   return <div className="workspace">
     <aside className="rail">
       <a className="brand flex items-center" href="#"><img alt="" src={mark}/>CandiTrack</a>
@@ -160,13 +162,15 @@ export function Workspace({route}:{route:string}){
         <span className="profile"><b>CM</b><span>Camille Martin<small>Profil de démonstration</small></span></span>
         <span className="today"><CalendarDays size={16}/>{new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
       </div>
-      {opportunities ? <Opportunities route={route} initial={target} tracked={tracked} follow={follow}/> : <>
+      {opportunities ? <Opportunities route={route} initial={target} catalog={allOffers} remember={remember} tracked={tracked} follow={follow} resetFilter={()=>{filterBy('all');search('')}}/> : <>
       <div className="intro">
         <div><h1>{home?'Bonjour, Camille !':current.name}</h1>
           <p>{home?(dueCount?'Vous avez '+dueCount+(dueCount===1?' action':' actions')+' à traiter aujourd’hui.':'Vous êtes à jour pour aujourd’hui.') :
-            list?'Suivez chaque candidature et préparez la prochaine étape.':actions?'Vos tâches, par ordre d’échéance.':'Retrouvez les rendez-vous de vos candidatures.'}</p>
+            list?'Suivez chaque candidature et préparez la prochaine étape.':actions?'Vos tâches, par ordre d’échéance.':'Pour programmer un rendez-vous, passez la candidature au statut « Entretien ».'}</p>
         </div>
-        {(!actions||active.length>0)&&<button className="primary" onClick={newAction}><Plus size={19}/>{actions?'Nouvelle action':route==='#entretiens'?'Nouvel entretien':'Nouvelle candidature'}</button>}
+        {actions&&active.length>0&&<button className="primary" onClick={()=>openTask()}><Plus size={19}/>Nouvelle action</button>}
+        {(home||list)&&<a className="outline-btn" href="#offres"><SearchCheck size={17}/>Voir les offres</a>}
+        {route==='#entretiens'&&<a className="outline-btn" href="#candidatures">Gérer depuis mes candidatures</a>}
       </div>
       {home && <div className="totals">
         {[
@@ -205,19 +209,14 @@ export function Workspace({route}:{route:string}){
       <p className="session-note">{temporary?'Les modifications seront perdues au rechargement.':'Les candidatures restent dans cet onglet. Le CV est effacé en quittant l’outil ou en rechargeant la page.'}</p>
       <div className="mobile-tools"><button onClick={()=>edit({type:'reset'})}>Réinitialiser la démo</button><a href="#">Retour au site</a></div>
     </div>
-    {modal&&<Pop close={close} title={selected?(existing?'Modifier la candidature':'Nouvelle candidature'):task?(tasks.some(t=>t.id===task.id)?'Modifier l’action':'Nouvelle action'):'Réinitialiser la démo ?'}>
+    {modal&&<Pop close={close} title={selected?'Ma candidature':task?(tasks.some(t=>t.id===task.id)?'Modifier l’action':'Nouvelle action'):'Réinitialiser la démo ?'}>
       <form onSubmit={submit}>
         {selected ? <>
-          {existing&&<button type="button" className="outline-btn" onClick={()=>{
-            setTarget(selected.offer?{...selected.offer,position:selected.position,company:selected.company,city:selected.city}:catalog.find(o=>o.company===selected.company&&o.position===selected.position)??{
-              id:'custom',company:selected.company,position:selected.position,city:selected.city,description:'',mode:'',duration:'',skills:[]
-            })
-            close();location.hash='smart-cv'
-          }}><Sparkles size={16}/>Adapter mon CV à ce poste</button>}
-          <div className="fields"><label>Entreprise<input name="company" required pattern=".*\S.*" maxLength={70} defaultValue={selected.company}/></label>
-          <label>Poste<input name="position" required pattern=".*\S.*" maxLength={90} defaultValue={selected.position}/></label></div>
-          <div className="fields"><label>Ville<input name="city" maxLength={60} defaultValue={selected.city}/></label>
-          <label>Date de candidature<input type="date" name="date" required defaultValue={selected.date}/></label></div>
+          <div className="job-origin"><Logo job={selected}/><div><strong>{selected.offer.position}</strong><small>{selected.offer.company} · {selected.offer.city}</small></div></div>
+          <div className="origin-links">{['offres','smart-cv'].map(path=><button type="button" className="outline-btn" key={path} onClick={()=>{
+            setTarget(selected.offer);close();location.hash=path
+          }}>{path==='offres'?'Voir l’offre':<><Sparkles size={16}/>Adapter mon CV</>}</button>)}</div>
+          <label>Date de candidature<input type="date" name="date" required defaultValue={selected.date}/></label>
           <label>Statut<select name="stage" value={selected.stage} onChange={e=>edit({type:'job',job:{...selected,stage:Number(e.target.value)}})}>{stages.map((s,i)=><option key={s} value={i}>{s}</option>)}</select></label>
           {selected.stage===3&&<label>Date et heure de l’entretien<input type="datetime-local" name="meeting" required defaultValue={selected.meeting}/></label>}
           <label>Notes<textarea name="notes" rows={2} maxLength={1000} defaultValue={selected.notes}/></label>

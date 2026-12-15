@@ -1,12 +1,93 @@
+<div align="center">
+
+<img src="src/mark.svg" width="72" alt="">
+
 # CandiTrack
 
-Page de test B2C pour les étudiants en recherche d’alternance. React, TypeScript, Vite et Tailwind. Polices et illustration hébergées avec la page. Source du contenu au 15 décembre 2026 — [Start-Up and IT, sections 4 et 5](https://docs.google.com/document/d/1sjPZVhQvs5oqVs-3UwPtGl0dYkk6GCHoiR3PeVVcmPc/edit), à lire avec la planche « Session N°3 — Marché et solution », partie ⑤.
+**De l’offre d’alternance au CV personnalisé, puis au suivi des relances.**
 
-## Aperçu sans collecte
+[Ouvrir la démo](https://twizox.github.io/canditrack-landing/) · [Parcourir les offres](https://twizox.github.io/canditrack-landing/#offres) · [Essayer Smart CV](https://twizox.github.io/canditrack-landing/#smart-cv) · [Voir mes candidatures](https://twizox.github.io/canditrack-landing/#candidatures)
 
-Avec Node 24, exécuter `npm ci`, puis `npm run dev`. Ouvrir le chemin `/canditrack-landing/` sur le serveur indiqué. Après `npm run build`, le fichier autonome `dist/index.html` s’ouvre par double-clic. La démonstration montre directement la page, avec la première question à l’ouverture du formulaire. Le suffixe `#equipe` permet de faire le parcours entier sans mesure, même sur la version de campagne. La campagne et le parcours équipe commencent par la qualification avant toute exposition à la promesse.
+</div>
 
-La page regroupe le titre, le sous-titre, les trois bénéfices, la preuve, un seul appel à l’action, le formulaire et les mentions. Le témoignage est réservé à la version validée. La date de signature et les mentions ne sont pas établies dans le document de travail. Aucune inscription dans l’aperçu ordinaire.
+![Smart CV avec les compétences repérées, les rubriques modifiables et le PDF technique](docs/smart-cv.png)
+
+## Essayer avec un CV fictif
+
+1. Dans **Offres**, sélectionnez le poste de développeur front-end chez Kanso et cliquez sur **Adapter mon CV**.
+2. Choisissez **Utiliser un exemple**, puis **Générer mon CV**. Le projet React passe en tête des expériences.
+3. Relisez le profil et les compétences. Modifiez une rubrique pour voir le PDF se mettre à jour. Sélectionnez une présentation et confirmez votre relecture pour télécharger le fichier.
+4. Cliquez sur **Ajouter à mes candidatures**. Une action de suivi apparaît dans le tableau de bord. Pour prévoir un entretien, ouvrez la candidature, sélectionnez le statut **Entretien** et renseignez le créneau.
+
+Les neuf annonces de départ et le profil de Camille sont fictifs. Vous pouvez aussi importer une annonce. Elle rejoint le catalogue de l’onglet et devient la source de sa candidature. Le poste, l’entreprise et la ville restent ceux de l’offre. Une offre ne peut être suivie qu’une fois.
+
+## Trois présentations PDF
+
+| Technique | Créatif | Classique |
+| :---: | :---: | :---: |
+| [![CV avec colonne bleu nuit](docs/web.png)](docs/web.png) | [![CV avec bandeau illustré](docs/design.png)](docs/design.png) | [![CV en une colonne](docs/sales.png)](docs/sales.png) |
+| Développement, données, infrastructure | Design, communication | Commerce, gestion, RH |
+
+La présentation proposée reste modifiable. L’aperçu affiche les pages du PDF qui sera téléchargé. Le texte est sélectionnable.
+
+## Comment fonctionne Smart CV ?
+
+| Étape | Traitement sur l’appareil |
+| --- | --- |
+| Lecture | Extraction du texte des PDF, DOCX et TXT jusqu’à 8 Mo, avec 15 pages maximum pour un PDF. Un scan sans couche de texte nécessite une transcription. |
+| Analyse | Un classifieur par régression logistique apprend à distinguer douze domaines à partir de courts exemples en français fournis avec l’application. Il analyse le titre, les compétences et les missions. |
+| Adaptation | Les expériences sont classées selon la proximité entre domaines, les formulations communes et les compétences citées. Un modèle de rédaction assemble l’accroche. Les termes absents sont signalés séparément. |
+| Reformulation facultative | Si le navigateur expose une [API Prompt compatible avec le français](https://developer.chrome.com/docs/ai/prompt-api?hl=fr), une commande propose de reformuler l’accroche ou les expériences avec son modèle local. Un téléchargement initial peut être proposé. La suggestion reste soumise à votre relecture. |
+| Export | Les rubriques modifiées sont composées en A4 avec jsPDF et affichées avec PDF.js. |
+
+Le classifieur est un petit modèle spécialisé. La rédaction libre dépend du modèle du navigateur. Les documents complexes, les acronymes et les formulations négatives peuvent provoquer des erreurs. Vérifiez le nom en première ligne, les dates, les compétences et les séparations entre projets avant l’export. Une ligne vide délimite deux expériences.
+
+<details>
+<summary><strong>Tableau de bord et stockage</strong></summary>
+
+![Vue des candidatures, des tâches et du prochain entretien](docs/espace.png)
+
+L’[espace candidat](https://twizox.github.io/canditrack-landing/#espace) est une simulation sans compte. Les offres importées, les candidatures, les tâches et les notes restent dans le stockage de session de l’onglet. **Réinitialiser la démo** recharge les exemples.
+
+Le CV est traité en mémoire et ne rejoint pas le stockage de session. Téléchargez le PDF avant de quitter l’outil ou de recharger la page. La démo ne transmet aucune candidature aux employeurs et ne collecte aucune inscription.
+
+</details>
+
+## Développement
+
+Prérequis  ·  Node.js 24 et npm
+
+```sh
+npm ci
+npm run dev
+```
+
+Ouvrez le chemin `/canditrack-landing/` sur le serveur indiqué.
+
+| Commande | Résultat |
+| --- | --- |
+| `npm run build` | Vérification TypeScript, compilation Vite et création du fichier autonome `dist/index.html`. |
+| `npm run preview` | Consultation du build sur un serveur local. |
+| `npm run release` | Vérification des validations avant compilation de la campagne. |
+
+Le fichier autonome peut être ouvert par double-clic. La démo fonctionne sans service de génération distant.
+
+### Repères dans le code
+
+- [Workspace.tsx](src/Workspace.tsx) gère les candidatures, actions et entretiens.
+- [Opportunities.tsx](src/Opportunities.tsx) relie les offres au parcours Smart CV.
+- [localModel.ts](src/localModel.ts) contient les exemples d’apprentissage, le classement et la rédaction.
+- [CvStudio.tsx](src/CvStudio.tsx) et [resumePDF.ts](src/resumePDF.ts) pilotent l’édition et les trois modèles A4.
+- [demo.yml](.github/workflows/demo.yml) publie la démonstration manuellement. Un envoi sur `main` lance uniquement la compilation.
+
+## Campagne de test de la promesse
+
+> La démo publique et la campagne partagent la même adresse. Le déploiement de l’une remplace l’autre. La collecte est fermée dans la démo.
+
+La page de campagne conserve la qualification avant exposition à la promesse, un seul appel à l’action et les trois questions de la fiche de gel. Le profil de démonstration n’y est pas accessible. Le suffixe `#equipe` permet un essai sans mesure.
+
+<details>
+<summary><strong>Protocole, hébergement de l’API et conditions de publication</strong></summary>
 
 ## Mesure proposée avant signature
 
@@ -24,19 +105,12 @@ Seul l’opérateur autorisé exécute `npm run report` avec le même dossier pr
 
 Pour un essai technique isolé, définir `CT_MODE=test` et un dossier privé temporaire distinct côté API. Démarrer Vite avec `VITE_LOCAL_TEST=yes` sur 127.0.0.1, port 5175. La base de simulation accepte uniquement le domaine réservé `example.invalid`. Aucun essai technique sur le serveur de campagne.
 
-## Démonstration publique
-
-Dans [Offres](https://twizox.github.io/canditrack-landing/#offres), six exemples fictifs permettent de tester le parcours. Pour une annonce réelle, importer un PDF texte, un DOCX ou un TXT, ou coller le texte. Le suivi conserve l’annonce dans la session de l’onglet lorsqu’on ajoute une candidature.
-
-[Smart CV](https://twizox.github.io/canditrack-landing/#smart-cv) compare localement les mots de l’offre et du CV. Vérifier la première ligne (nom), les coordonnées et le texte extrait des documents à plusieurs colonnes. Les scans nécessitent une transcription. Corriger les mots-clés, cocher les compétences pertinentes puis relire le document avant export. Le modèle PDF remplace la mise en page initiale. La priorisation des projets s’appuie sur les titres de rubriques et les lignes vides entre projets. Le CV ne quitte pas le navigateur et n’est pas écrit dans le stockage de session.
-
-L’accès [Espace candidat](https://twizox.github.io/canditrack-landing/#espace) ouvre un profil fictif sans authentification. Les vues Candidatures, Actions et Entretiens sont liées. Les modifications restent dans le stockage de session de l’onglet et peuvent être réinitialisées. Aucun compte réel, synchronisation ou envoi de relance. L’accès est absent du mode campagne.
-
-Le workflow manuel « Démonstration publique sans collecte » déploie uniquement le fichier autonome sur [GitHub Pages](https://twizox.github.io/canditrack-landing/). Il désactive la collecte et bloque les envois réseau du formulaire dans le navigateur. La démonstration et la campagne partagent cette adresse. Relancer la démonstration après le lancement de la campagne remplacerait la campagne.
 
 ## Publication manuelle de la campagne
 
 1. Confirmer la fiche signée, les dates réelles, la méthode de comptage, la transcription et l’autorisation de diffusion de V03, puis les mentions RGPD. Le test doit durer au moins trois semaines. Conserver les justificatifs hors du dépôt.
 2. Compléter `src/validation.json` uniquement avec les informations destinées au public. Utiliser des dates ISO avec fuseau, une fin exclusive, une URL de contact HTTPS et la racine HTTPS de l’API sans barre finale. Renseigner la notice de comptage avant l’enregistrement de la première réponse. Les champs booléens ne remplacent pas les validations humaines.
 3. Vérifier la connexion à l’hébergement choisi et le parcours. Le document prévoit aussi un test de compréhension en cinq secondes avec une personne extérieure au groupe.
-4. Après confirmation seulement, sélectionner GitHub Actions comme source dans Settings → Pages si l’offre du compte autorise Pages pour ce dépôt privé. Le workflow « Publication CandiTrack » se lance manuellement sur main avec les trois confirmations. Chaque push déclenche uniquement la compilation. Une validation incomplète bloque la publication. Vérifier l’URL renvoyée par GitHub et la fermeture du formulaire en fin de campagne.
+4. Après confirmation seulement, sélectionner GitHub Actions comme source dans Settings → Pages dans le dépôt. Le workflow « Publication CandiTrack » se lance manuellement sur main avec les trois confirmations. Chaque push déclenche uniquement la compilation. Une validation incomplète bloque la publication. Vérifier l’URL renvoyée par GitHub et la fermeture du formulaire en fin de campagne.
+
+</details>

@@ -16,6 +16,7 @@ import {
 import './styles.css'
 import mark from './mark.svg'
 import Flight from './Flight'
+import { SearchFigures } from './SearchFigures'
 import { isWorkspaceRoute } from './routes'
 import protocol from './protocol.json'
 import config from './validation.json'
@@ -82,20 +83,20 @@ const benefits = [
   {
     step: '01 · Personnaliser',
     icon: Sparkles,
-    name: 'Adapter mon CV',
-    text: 'Mettez en avant les compétences de votre CV qui correspondent au poste.',
+    name: 'Un CV adapté à l’offre',
+    text: 'Repérez les compétences demandées et mettez en avant les projets qui les illustrent.',
   },
   {
     step: '02 · Organiser',
     icon: FolderOpen,
-    name: 'Suivre mes candidatures',
-    text: 'Retrouvez l’offre, vos notes et le statut de chaque candidature.',
+    name: 'Vos candidatures en un coup d’œil',
+    text: 'Retrouvez l’offre, vos notes et le statut de chaque candidature au même endroit.',
   },
   {
     step: '03 · Progresser',
     icon: BellRing,
-    name: 'Prévoir mes relances',
-    text: 'Fixez une date pour chaque action et repérez vos prochains entretiens.',
+    name: 'Des relances au bon moment',
+    text: 'Fixez une date de relance et voyez chaque matin qui contacter et quel entretien préparer.',
   },
 ]
 
@@ -361,16 +362,17 @@ function Landing({ hash }: { hash: string }) {
             {seen ? (
               <>
                 <h1 ref={title} tabIndex={-1}>
-                  Moins de temps à préparer vos candidatures,{' '}
-                  <em>plus de temps pour trouver votre alternance.</em>
+                  Votre alternance,{' '}
+                  <em>sans perdre le fil.</em>
                 </h1>
                 <p className="lead">
-                  Adaptez votre CV à chaque offre, suivez vos candidatures et retrouvez les
-                  entreprises à relancer.
+                  Moins de temps à fouiller vos mails. Avec CandiTrack, adaptez votre CV à chaque
+                  offre et sachez qui relancer aujourd’hui.
                 </p>
                 <button type="button" className="primary" onClick={join}>
                   Rejoindre la liste d’attente <ArrowRight size={20} aria-hidden="true" />
                 </button>
+                {!collecting && <p className="demo-hint">Démo sans envoi de données</p>}
               </>
             ) : (
               <>
@@ -410,7 +412,8 @@ function Landing({ hash }: { hash: string }) {
           <Flight />
         </section>
         {seen && (
-          <section className="benefits-section" aria-label="Bénéfices clés">
+          <section className="benefits-section" aria-labelledby="benefits-title">
+            <h2 id="benefits-title">Trois bénéfices pour votre recherche</h2>
             <ul className="benefits">
               {benefits.map(({ step, icon: Icon, name, text }) => (
                 <li key={name}>
@@ -421,12 +424,13 @@ function Landing({ hash }: { hash: string }) {
                     <span className="pillar-tag">{step}</span>
                   </div>
                   <div>
-                    <h2>{name}</h2>
+                    <h3>{name}</h3>
                     <p>{text}</p>
                   </div>
                 </li>
               ))}
             </ul>
+            <SearchFigures />
             {live &&
               config.verbatimApproved &&
               config.quote.trim() &&

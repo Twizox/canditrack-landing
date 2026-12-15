@@ -16,7 +16,15 @@ De l’offre d’alternance au CV personnalisé, puis au suivi des relances.
 >
 > Pour tester la démo hors ligne depuis [Compilation privée](https://github.com/Vinc3e/canditrack-landing/actions/workflows/build.yml), téléchargez l’artefact **CandiTrack-demo**, décompressez l’archive et ouvrez **CandiTrack.html** dans votre navigateur.
 
-![Page d’accueil CandiTrack — direction artistique Editorial Forest](docs/landing.png)
+## La recherche d’alternance en chiffres
+
+L’accueil présente trois bénéfices pour les candidats, de la personnalisation du CV au suivi des relances. L’[étude de l’Apec publiée en mars 2025](https://corporate.apec.fr/home/nos-etudes/toutes-nos-etudes/rechercher-son-alternance-dans-le-superieur-bac-3-et-plus.html) porte sur 832 alternants préparant un diplôme de niveau bac +3 ou plus. Parmi eux, 47 % ont envoyé au moins 20 candidatures et 77 % ont passé des entretiens avec plusieurs entreprises. Ces chiffres décrivent leur recherche. L’efficacité de CandiTrack reste à mesurer.
+
+La démo ne collecte aucune réponse. La citation d’entretien reste masquée tant que sa diffusion n’est pas validée.
+
+[![Accueil de CandiTrack avec les trois bénéfices et les chiffres de l’Apec](docs/landing.png)](docs/landing.png)
+
+[Voir l’accueil sur mobile](docs/landing-mobile.png)
 
 ![Accueil de Camille avec les actions du jour, les candidatures en cours et le prochain entretien](docs/espace.png)
 

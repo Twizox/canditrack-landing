@@ -298,6 +298,43 @@ a:focus-visible {
   font-weight: 500;
 }
 
+.hero:not(.gate) {
+  padding-block: clamp(24px, 2.4vw, 40px);
+}
+
+.hero:not(.gate) h1 {
+  font-size: clamp(36px, 4.65vw, 66px);
+  letter-spacing: -.052em;
+}
+
+.hero:not(.gate) .flight {
+  width: min(94%, 465px);
+  margin-inline: auto;
+}
+
+.demo-hint {
+  font-size: 13px;
+  margin-top: 10px;
+  color: var(--ct-ink-muted);
+}
+
+#benefits-title {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: clamp(21px, 1.9vw, 27px);
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  margin: 0 0 18px;
+}
+
+#benefits-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ct-border);
+}
+
 /* Trois piliers — Cartes éditoriales sobres */
 .benefits-section {
   padding-bottom: 36px;
@@ -370,7 +407,9 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.shell .benefits h2 {
+.shell .benefits h3 {
+  font-family: var(--ct-font-display);
+  font-weight: 800;
   font-size: clamp(17px, 1.35vw, 19.5px);
   letter-spacing: -0.025em;
   line-height: 1.3;
@@ -383,6 +422,70 @@ a:focus-visible {
   line-height: 1.6;
   margin: 6px 0 0;
 }
+
+/* Données de contexte de l’enquête Apec */
+.search-figures {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr 1fr;
+  align-items: center;
+  background: var(--ct-forest-hover);
+  color: var(--ct-forest-tint);
+  border-radius: var(--ct-radius-lg);
+  margin-top: 24px;
+  padding: clamp(24px, 2.25vw, 36px) 0;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.search-figures > * {
+  padding-inline: clamp(20px, 2.4vw, 40px);
+}
+
+.shell .study-heading h2 {
+  color: var(--ct-surface);
+  font-size: clamp(20px, 1.7vw, 25px);
+  line-height: 1.22;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.study-heading p {
+  margin: 10px 0;
+  color: var(--ct-sage-soft);
+  font-size: 14px;
+}
+
+.study-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  font-size: 14px;
+  font-weight: 650;
+  outline-color: var(--ct-surface);
+}
+
+.study-stat {
+  border-inline-start: 1px solid var(--ct-border-forest);
+  text-wrap: pretty;
+}
+
+.study-stat strong {
+  display: block;
+  font: 800 clamp(42px, 4vw, 60px)/1 var(--ct-font-display);
+  letter-spacing: -.055em;
+  margin-bottom: 12px;
+  color: var(--ct-surface);
+}
+
+.study-stat strong span {
+  font-size: .65em;
+  color: var(--ct-sage);
+}
+
+.search-figures + .evidence { margin: 20px 0 0; }
 
 /* Preuve authentique (masquée jusqu'à validation officielle) */
 .evidence {
@@ -735,6 +838,20 @@ form .primary {
     flex: 1;
     min-width: 0;
   }
+  .hero:not(.gate) h1 { font-size: clamp(30px, 9.5vw, 48px); }
+  .hero:not(.gate) .flight { width: min(60%, 225px); }
+  .hero:not(.gate) { gap: 8px; padding-block: 28px 20px; }
+  .demo-hint { text-align: center; }
+  .search-figures { grid-template-columns: 1fr; gap: 18px; padding: 22px 18px; }
+  .search-figures > * { padding-inline: 0; }
+  .study-stat {
+    border-inline-start: 0;
+    border-top: 1px solid var(--ct-border-forest);
+    padding-top: 18px;
+  }
+  .study-stat strong { font-size: 40px; margin-bottom: 6px; }
+  #benefits-title { text-wrap: balance; margin-bottom: 14px; }
+  #benefits-title::after { display: none; }
   .benefits-section {
     padding-bottom: 24px;
   }

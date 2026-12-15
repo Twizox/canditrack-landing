@@ -127,6 +127,13 @@
     animation: ct-cloud-drift 14s ease-in-out infinite;
   }
 
+  /* L’illustration de l’accueil s’immobilise sans intervention du visiteur. */
+  .shell .flight :is(.plane, .flight-trail, .flight-spark, .flight-clouds) {
+    animation-duration: 4s;
+    animation-iteration-count: 1;
+    will-change: auto;
+  }
+
   /* Entrée chorégraphiée du Hero & Landing */
   .shell .eyebrow {
     animation: ct-arrive var(--ct-dur-base) var(--ct-ease-out) backwards;

@@ -1,6 +1,7 @@
 import { useState, useRef, type ChangeEvent } from 'react'
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, ChevronRight, FileText, MapPin, Plus, Search, Sparkles, Upload, X } from 'lucide-react'
 import { isExample, normalize, parseSkills, sample, type Offer } from './offers'
+import { Company } from './Company'
 import { CvStudio } from './CvStudio'
 import { readDocument } from './cvFiles'
 import './opportunities.css'
@@ -28,13 +29,14 @@ function UploadField({label,receive}:{label:string,receive:(s:string)=>void}){
 export function Opportunities({route,tracked,follow,initial,catalog,remember,resetFilter}:Props){
   const [custom,setCustom]=useState(blankOffer)
   const [choice,choose]=useState(initial??catalog[0])
+  const [available,onlyNew]=useState(false)
   const [search,query]=useState('')
   const [mode,setMode]=useState('')
   const [editing,change]=useState(false)
   const [cv,setCV]=useState('')
   const [generating,generate]=useState(false)
   const smart=route==='#smart-cv'
-  const offers=catalog.filter(o=>(!mode||o.mode===mode)&&normalize([o.company,o.position,o.city,...o.skills].join(' ')).includes(normalize(search)))
+  const offers=catalog.filter(o=>(!available||!tracked(o))&&(!mode||o.mode===mode)&&normalize([o.company,o.position,o.city,...o.skills].join(' ')).includes(normalize(search)))
   const selected=smart||editing?choice:offers.find(o=>o.id===choice.id)??offers[0]
   function adapt(o:Offer){
     choose(o);change(false);generate(false);location.hash='smart-cv';window.scrollTo(0,0)
@@ -43,7 +45,7 @@ export function Opportunities({route,tracked,follow,initial,catalog,remember,res
     const candidate={...custom,id:crypto.randomUUID(),company:custom.company.trim(),position:custom.position.trim(),city:custom.city.trim(),skills:parseSkills(custom.description+' '+custom.position)}
     const existing=catalog.find(o=>o.company===candidate.company&&o.position===candidate.position&&o.description===candidate.description)
     if(!existing)remember(candidate)
-    query('');setMode('');setCustom(blankOffer());adapt(existing??candidate)
+    query('');setMode('');onlyNew(false);setCustom(blankOffer());adapt(existing??candidate)
   }
   function own(){
     change(true);window.scrollTo(0,0)
@@ -60,45 +62,61 @@ export function Opportunities({route,tracked,follow,initial,catalog,remember,res
     <UploadField label="Importer une annonce" receive={description=>setCustom(o=>({...o,description}))}/>
     <button className="primary" disabled={!custom.position.trim()||!custom.company.trim()||!custom.description.trim()} onClick={importOffer}>Ajouter aux offres et ouvrir Smart CV <ArrowRight size={17}/></button>
   </section>
-  if(!smart)return <div className="opps">
-    <div className="intro"><div><h1>Offres d’alternance</h1><p>Explorez les annonces fictives ou importez une offre qui vous intéresse.</p></div><button className="primary" onClick={own}><Plus size={18}/>Importer une offre</button></div>
+  if(!smart)return <div className="opps" key="offers">
+    <div className="intro"><div><h1>Offres d’alternance</h1><p>Choisissez une annonce de démonstration ou importez la vôtre.</p></div>{!editing&&<button className="primary" onClick={own}><Plus size={18}/>Importer une offre</button>}</div>
     {editing?offerEditor:<>
       <div className="filterbar">
         <label><Search size={18}/><input aria-label="Rechercher une offre" type="search" placeholder="Poste, mot-clé, ville…" value={search} onChange={e=>query(e.target.value)}/></label>
         <select aria-label="Lieu de travail" value={mode} onChange={e=>setMode(e.target.value)}><option value="">Tous les modes de travail</option>{['Hybride','Sur site','Télétravail'].map(m=><option key={m}>{m}</option>)}</select>
       </div>
+      <div className="offer-count">
+        <strong role="status">{offers.length} offre{offers.length===1?'':'s'}</strong>
+        <label><input type="checkbox" checked={available} onChange={e=>onlyNew(e.target.checked)}/>Masquer les offres suivies</label>
+      </div>
       {selected?<div className="vacancies">
         <div className="offer-list">
-          {offers.map(o=><button key={o.id} aria-pressed={o===selected} onClick={()=>{choose(o);if(window.innerWidth<900)document.getElementById('details')?.scrollIntoView({block:'start'})}}>
-            <span className={'monogram tint'+o.company.charCodeAt(0)%6}>{o.company[0]}</span>
-            <span><strong>{o.position}</strong><small>{o.company} · {o.city}</small><small>{isExample(o)?o.mode+' · '+o.duration:'Offre importée'}</small></span><ChevronRight size={16}/>
+          {offers.map(o=><button key={o.id} aria-pressed={o===selected} onClick={()=>{
+            choose(o)
+            if(window.innerWidth<900)requestAnimationFrame(()=>{
+              const detail=document.getElementById('details')
+              detail?.focus({preventScroll:true})
+              detail?.scrollIntoView({block:'start'})
+            })
+          }}>
+            <Company offer={o}/>
+            <span><strong>{o.position}</strong><small>{o.company}{o.city?' · '+o.city:''}</small><small>{isExample(o)?o.mode+' · '+o.duration:'Offre importée'}</small></span>{tracked(o)?<Check aria-label="Déjà suivie" className="tracked" size={18}/>:<ChevronRight size={16}/>}
           </button>)}
         </div>
-        <section id="details" className="panel offer-detail">
+        <section key={selected.id} id="details" tabIndex={-1} className="panel offer-detail">
+          <button type="button" className="back-results" onClick={()=>{
+            const result=document.querySelector<HTMLButtonElement>('.offer-list [aria-pressed=true]')
+            result?.focus({preventScroll:true})
+            result?.scrollIntoView({block:'center'})
+          }}><ArrowLeft size={15}/>Retour aux offres</button>
           <div className="op-row"><b>{selected.company}</b><span className="demo-tag">{isExample(selected)?'Offre fictive':'Offre importée'}</span></div>
           <h2>{selected.position}</h2>
           {isExample(selected)?<div className="op-meta"><span><MapPin size={16}/>{selected.city} · {selected.mode}</span><span><BriefcaseBusiness size={16}/>Alternance · {selected.duration}</span></div>:<p>{selected.city}</p>}
           <h3>Vos missions</h3><p>{selected.description}</p>
-          <h3>Compétences recherchées</h3><div className="skill-tags">{selected.skills.map(s=><span key={s}>{s}</span>)}</div>
+          {selected.skills.length>0&&<h3>Compétences recherchées</h3>}<div className="skill-tags">{selected.skills.map(s=><span key={s}>{s}</span>)}</div>
           <div className="op-buttons"><button className="primary" onClick={()=>adapt(selected)}><Sparkles size={17}/>Adapter mon CV</button>{track(selected)}</div>
         </section>
-      </div>:<div className="panel empty">Aucune offre ne correspond à ces filtres. <button onClick={()=>{query('');setMode('')}}>Tout afficher</button></div>}
+      </div>:<div className="panel empty">Aucune offre ne correspond à ces filtres. <button onClick={()=>{query('');setMode('');onlyNew(false)}}>Tout afficher</button></div>}
     </>}
   </div>
   if(generating&&!editing) return <CvStudio key={choice.id} source={cv} offer={choice} back={()=>generate(false)} track={track(choice)}/>
-  return <div className="opps smart">
-    <div className="intro"><div><h1>Smart CV</h1><p>Un CV pour chaque offre, créé sur votre appareil.</p></div><a href="#offres" className="outline-btn"><ArrowLeft size={16}/>Voir les offres</a></div>
+  return <div className="opps smart" key="cv">
+    <div className="intro"><div><h1>Smart CV</h1><p>Vérifiez l’offre, puis importez votre CV ou essayez un exemple.</p></div><a href="#offres" className="outline-btn"><ArrowLeft size={16}/>Voir les offres</a></div>
     {editing?offerEditor:<div className="smart-layout">
       <section className="panel smart-body">
-        <div className="op-row"><h2>Votre CV de départ</h2><button className="example" onClick={()=>setCV(sample)}>Utiliser un exemple</button></div>
+        <div className="op-row"><h2>Votre CV actuel</h2><button className="example" onClick={()=>setCV(sample)}>Utiliser un exemple</button></div>
         <div className="cv-import"><FileText size={28}/><UploadField label="Importer mon CV" receive={setCV}/><small>PDF texte, DOCX ou TXT · 8 Mo maximum</small></div>
-        <label>Texte du CV<textarea value={cv} rows={10} placeholder="Collez votre CV ici, avec votre nom sur la première ligne." onChange={e=>setCV(e.target.value)}/></label>
+        <label>Texte du CV<textarea value={cv} rows={7} placeholder="Collez votre CV ici, avec votre nom sur la première ligne." onChange={e=>setCV(e.target.value)}/></label>
         <button className="primary" disabled={!cv.trim()} onClick={()=>{generate(true);window.scrollTo(0,0)}}><Sparkles size={17}/>Générer mon CV</button>
       </section>
-      <aside className="panel offer-detail">
+      <aside className="panel offer-detail target-offer">
         <span className="demo-tag">{isExample(choice)?'Offre fictive':'Offre importée'}</span><h2>{choice.position}</h2>
         <p>{choice.company}{choice.city?' · '+choice.city:''}</p>
-        <p className="description">{choice.description}</p>
+        <details className="missions"><summary>Relire les missions</summary><p className="description">{choice.description}</p></details>
         <label>Choisir une offre<select value={choice.id} onChange={e=>choose(catalog.find(o=>o.id===e.target.value)!)}>{catalog.map(o=><option value={o.id} key={o.id}>{o.company} · {o.position}</option>)}</select></label>
         <button className="example" onClick={own}>Importer une autre offre</button>
         <div className="op-buttons">{track(choice)}</div>

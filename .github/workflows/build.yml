@@ -17,16 +17,34 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          VITE_RELEASE: 'no'
+          VITE_LOCAL_TEST: 'no'
+      - name: Vérifier les garde-fous de la démo autonome
+        run: |
+          grep -q "connect-src 'none'" dist/index.html
+          grep -q "object-src 'none'" dist/index.html
+          grep -q "noindex,nofollow" dist/index.html
+          grep -q 'Espace candidat' dist/index.html
+          grep -q 'Moins de temps' dist/index.html
+      - name: Vérifier le build web optimisé
+        run: npm run build:web
         env:
           VITE_RELEASE: 'no'
           VITE_LOCAL_TEST: 'no'
       - name: Préparer la démo hors ligne
         if: github.event_name == 'push'
         run: |
+          npm run build
           grep -q "connect-src 'none'" dist/index.html
           cp dist/index.html CandiTrack.html
+        env:
+          VITE_RELEASE: 'no'
+          VITE_LOCAL_TEST: 'no'
       - name: Joindre la démo à la compilation privée
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4

@@ -1,0 +1,279 @@
+/* ==========================================================================
+   CandiTrack Motion Grammar — Editorial Fluidity
+   Principes :
+   - Propriétés compositées GPU uniquement (transform, opacity, stroke-dashoffset)
+   - Aucune animation ne masque le contenu si JS est absent ou reduced-motion actif
+   - Respect strict de @media (prefers-reduced-motion: reduce)
+   ========================================================================== */
+
+@keyframes ct-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ct-arrive-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ct-pop {
+  from {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ct-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ct-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ct-glide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -9px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes ct-trail {
+  to {
+    stroke-dashoffset: -76;
+  }
+}
+
+@keyframes ct-beacon {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes ct-cloud-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(8px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Signature avion en papier (zéro filtre SVG animé, pur GPU) */
+  .flight .plane,
+  .horizon .plane {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ct-glide var(--ct-dur-flight) var(--ct-ease-standard) infinite;
+    will-change: transform;
+  }
+
+  .flight .flight-trail,
+  .horizon .flight-trail {
+    animation: ct-trail 5.6s linear infinite;
+  }
+
+  .flight .flight-spark,
+  .horizon .flight-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ct-beacon 3.8s ease-in-out infinite;
+  }
+
+  .flight .flight-spark:nth-of-type(even),
+  .horizon .flight-spark:nth-of-type(even) {
+    animation-delay: -1.9s;
+  }
+
+  .flight .flight-clouds {
+    animation: ct-cloud-drift 14s ease-in-out infinite;
+  }
+
+  /* Entrée chorégraphiée du Hero & Landing */
+  .shell .eyebrow {
+    animation: ct-arrive var(--ct-dur-base) var(--ct-ease-out) backwards;
+  }
+
+  .shell .copy h1 {
+    animation: ct-arrive 360ms var(--ct-ease-out) 55ms backwards;
+  }
+
+  .shell .copy .lead {
+    animation: ct-arrive 360ms var(--ct-ease-out) 110ms backwards;
+  }
+
+  .shell .copy > .primary,
+  .shell .choices {
+    animation: ct-arrive 360ms var(--ct-ease-out) 160ms backwards;
+  }
+
+  .shell .flight {
+    animation: ct-arrive-soft 480ms var(--ct-ease-out) 90ms backwards;
+  }
+
+  .shell .benefits li {
+    animation: ct-arrive 380ms var(--ct-ease-out) backwards;
+  }
+
+  .shell .benefits li:nth-child(1) { animation-delay: 140ms; }
+  .shell .benefits li:nth-child(2) { animation-delay: 200ms; }
+  .shell .benefits li:nth-child(3) { animation-delay: 260ms; }
+
+  /* Entrées fluides de l'espace candidat */
+  .intro,
+  .opps,
+  .studio,
+  .board,
+  .smart-layout,
+  .offer-editor {
+    animation: ct-arrive-soft var(--ct-dur-base) var(--ct-ease-out);
+  }
+
+  .totals a {
+    animation: ct-arrive 340ms var(--ct-ease-out) backwards;
+  }
+  .totals a:nth-child(2) { animation-delay: 55ms; }
+  .totals a:nth-child(3) { animation-delay: 110ms; }
+
+  .totals b,
+  .offer-detail,
+  .mobile-preview [aria-pressed="true"],
+  .sheet canvas,
+  .rail a[aria-current] svg {
+    animation: ct-pop 240ms var(--ct-ease-out);
+  }
+
+  .feedback > div {
+    animation: ct-toast-in 260ms var(--ct-ease-spring);
+  }
+
+  dialog[open] {
+    animation: ct-dialog-in 260ms var(--ct-ease-out);
+  }
+
+  .day-progress i {
+    transition: width 420ms var(--ct-ease-out);
+  }
+
+  .sections summary svg {
+    transition: transform var(--ct-dur-fast) var(--ct-ease-out);
+  }
+
+  /* Micro-interactions unifiées */
+  .primary,
+  .secondary,
+  .outline-btn,
+  .candidate-link,
+  .rail nav a,
+  .rail-end a,
+  .rail-end button,
+  .benefits li,
+  .totals a,
+  .offer-list button,
+  .job-line,
+  .meeting-line,
+  .task-line,
+  .job-line > svg,
+  .primary svg,
+  .secondary svg,
+  .panel-title a svg,
+  .monogram,
+  .symbol,
+  .task-line input,
+  .designs button,
+  .tabs button {
+    transition:
+      background-color var(--ct-dur-fast) var(--ct-ease-out),
+      border-color var(--ct-dur-fast) var(--ct-ease-out),
+      color var(--ct-dur-fast) var(--ct-ease-out),
+      box-shadow var(--ct-dur-fast) var(--ct-ease-out),
+      transform var(--ct-dur-base) var(--ct-ease-out);
+  }
+
+  @media (hover: hover) {
+    .primary:hover:not(:disabled) {
+      transform: translate3d(0, -1.5px, 0);
+    }
+    .secondary:hover:not(:disabled),
+    .candidate-link:hover,
+    .workspace .totals a:hover,
+    .shell .benefits li:hover {
+      transform: translate3d(0, -2px, 0);
+    }
+    .job-line:hover .monogram,
+    .offer-list button:hover .monogram,
+    .benefits li:hover .symbol {
+      transform: scale(1.05) rotate(-3deg);
+    }
+    .job-line:hover > svg,
+    .meeting-line:hover > svg,
+    .panel-title a:hover svg,
+    .primary:hover .lucide-arrow-right,
+    .secondary:hover .lucide-arrow-right {
+      transform: translate3d(3px, 0, 0);
+    }
+  }
+
+  button:not(:disabled):active,
+  .primary:active,
+  .secondary:active,
+  .outline-btn:active,
+  .totals a:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .primary:hover,
+  .secondary:hover,
+  .totals a:hover,
+  .benefits li:hover {
+    transform: none !important;
+  }
+}

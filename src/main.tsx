@@ -1,15 +1,28 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, ArrowUpRight, BellRing, Check, CircleCheck, FolderOpen, LockKeyhole, Quote, Sparkles, UserRound, X } from 'lucide-react'
-import './fonts.css'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BellRing,
+  Check,
+  CircleCheck,
+  FolderOpen,
+  LockKeyhole,
+  Quote,
+  Sparkles,
+  UserRound,
+  X,
+} from 'lucide-react'
 import './styles.css'
 import mark from './mark.svg'
-import { SkipLink, ThemeSwitch } from './Appearance'
-import { Workspace, routes } from './Workspace'
-import './interface.css'
-import './theme.css'
+import Flight from './Flight'
+import { isWorkspaceRoute } from './routes'
 import protocol from './protocol.json'
 import config from './validation.json'
+
+const Workspace = lazy(() =>
+  import('./Workspace').then(m => ({ default: m.Workspace })),
+)
 
 const [first, ...others] = protocol.questions
 // Met en valeur la fin de la question. Si la formulation change, le titre reste affiché en entier.
@@ -17,210 +30,464 @@ const highlight = first.title.lastIndexOf('30 derniers')
 const address = import.meta.env.SSR ? new URL('http://localhost/') : location
 const campaign = new URLSearchParams(address.search).get('utm_source') ?? 'direct'
 const source = protocol.sources.includes(campaign) ? campaign : 'direct'
-const localTest = !import.meta.env.SSR && import.meta.env.DEV && import.meta.env.VITE_LOCAL_TEST === 'yes' && address.hostname === '127.0.0.1'
-const live = import.meta.env.VITE_RELEASE === 'yes' && !['#equipe','#apercu'].includes(address.hash)
-const collecting = live || localTest
-const shortcut = !collecting && address.hash !== '#equipe'
-const key = 'ct:visit:'+config.start
-function previousVisit(){
-  if(collecting) try {
-    const id = localStorage.getItem(key)
-    const answer = localStorage.getItem(key+':answer')
-    if(id && answer && first.answers.includes(answer)) return {id,answer}
-  } catch { /* La question reste affichée si le stockage est indisponible. */ }
-  return {id:'',answer:''}
+const localTest =
+  !import.meta.env.SSR &&
+  import.meta.env.DEV &&
+  import.meta.env.VITE_LOCAL_TEST === 'yes' &&
+  address.hostname === '127.0.0.1'
+
+const key = 'ct:visit:' + config.start
+
+function isLiveRoute(hash: string) {
+  return import.meta.env.VITE_RELEASE === 'yes' && !['#equipe', '#apercu'].includes(hash)
 }
+
+function safeHttpsUrl(value: string) {
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' ? parsed.href : ''
+  } catch {
+    return ''
+  }
+}
+
+function cleanupExpiredVisit() {
+  if (import.meta.env.SSR || !config.end) return
+  const endMs = Date.parse(config.end)
+  if (Number.isFinite(endMs) && Date.now() >= endMs) {
+    try {
+      localStorage.removeItem(key)
+      localStorage.removeItem(key + ':answer')
+    } catch {
+      /* Stockage local indisponible */
+    }
+  }
+}
+
+function previousVisit(collecting: boolean) {
+  cleanupExpiredVisit()
+  if (collecting) {
+    try {
+      const id = localStorage.getItem(key)
+      const answer = localStorage.getItem(key + ':answer')
+      if (id && answer && first.answers.includes(answer)) return { id, answer }
+    } catch {
+      /* La question reste affichée si le stockage est indisponible. */
+    }
+  }
+  return { id: '', answer: '' }
+}
+
 const benefits = [
-  { icon: Sparkles, name: 'Adapter mon CV', text: 'Mettez en avant les compétences de votre CV qui correspondent au poste.' },
-  { icon: FolderOpen, name: 'Suivre mes candidatures', text: 'Retrouvez l’offre, vos notes et le statut de chaque candidature.' },
-  { icon: BellRing, name: 'Prévoir mes relances', text: 'Fixez une date pour chaque action et repérez vos prochains entretiens.' },
+  {
+    step: '01 · Personnaliser',
+    icon: Sparkles,
+    name: 'Adapter mon CV',
+    text: 'Mettez en avant les compétences de votre CV qui correspondent au poste.',
+  },
+  {
+    step: '02 · Organiser',
+    icon: FolderOpen,
+    name: 'Suivre mes candidatures',
+    text: 'Retrouvez l’offre, vos notes et le statut de chaque candidature.',
+  },
+  {
+    step: '03 · Progresser',
+    icon: BellRing,
+    name: 'Prévoir mes relances',
+    text: 'Fixez une date pour chaque action et repérez vos prochains entretiens.',
+  },
 ]
 
 async function post(path: string, data: object) {
   const api = localTest ? 'http://127.0.0.1:8787' : config.api
   const response = await fetch(api + '/' + path, {
-    method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
-    headers: {'Content-Type':'application/json'}, body: JSON.stringify(data),
+    method: 'POST',
+    credentials: 'omit',
+    cache: 'no-store',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
     signal: AbortSignal.timeout(12000),
   })
   if (!response.ok || (await response.json()).ok !== true) throw new Error()
 }
 
-function Privacy() {
-  return <details>
-    <summary><LockKeyhole size={15}/> Données personnelles</summary>
-    {live ? <div className="notice">
-      <p>Responsable du traitement — {config.controller}. <a href={config.contactUrl}>Contacter le responsable <ArrowUpRight size={14}/></a></p>
-      <p>{config.purpose} {config.basis}</p><p>{config.countingNotice}</p>
-      <p>{config.recipients} {config.retention}</p><p>{config.rights}</p>
-    </div> : <p className="notice">{localTest ? 'Essai technique enregistré dans la base locale de simulation.' : 'Cette démonstration n’envoie et n’enregistre aucune réponse. La liste d’attente est encore fermée.'}</p>}
-  </details>
+function Privacy({ live }: { live: boolean }) {
+  const contactHref = safeHttpsUrl(config.contactUrl)
+  return (
+    <details>
+      <summary>
+        <LockKeyhole size={15} aria-hidden="true" /> Données personnelles
+      </summary>
+      {live ? (
+        <div className="notice">
+          <p>
+            Responsable du traitement — {config.controller}.{' '}
+            {contactHref && (
+              <a href={contactHref} rel="noopener noreferrer">
+                Contacter le responsable <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+          </p>
+          <p>
+            {config.purpose} {config.basis}
+          </p>
+          <p>{config.countingNotice}</p>
+          <p>
+            {config.recipients} {config.retention}
+          </p>
+          <p>{config.rights}</p>
+        </div>
+      ) : (
+        <p className="notice">
+          {localTest
+            ? 'Essai technique enregistré dans la base locale de simulation.'
+            : 'Cette démonstration n’envoie et n’enregistre aucune réponse. La liste d’attente est encore fermée.'}
+        </p>
+      )}
+    </details>
+  )
 }
 
-function Signup({id, answer, close}: {id:string,answer:string,close:()=>void}) {
-  const [status,set] = useState<'idle'|'pending'|'done'|'error'>('idle')
-  const [errors,report]=useState<Record<string,string>>({})
-  const invalid=(name:string)=>errors[name]?{'aria-invalid':true,'aria-describedby':'error-'+name}:{}
-  function clear(name:string){
-    report(previous=>{const next={...previous};delete next[name];return next})
-  }
-  async function submit(event:FormEvent<HTMLFormElement>) {
+function Signup({
+  id,
+  answer,
+  live,
+  collecting,
+  close,
+}: {
+  id: string
+  answer: string
+  live: boolean
+  collecting: boolean
+  close: () => void
+}) {
+  const [status, set] = useState<'idle' | 'pending' | 'done' | 'error'>('idle')
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (status === 'pending') return
-    const form=event.currentTarget
-    const values = new FormData(form)
-    const problems:Record<string,string>={}
-    for(const name of ['q2','q3','email']){
-      const field=form.elements.namedItem(name) as HTMLSelectElement|HTMLInputElement
-      if(!field.validity.valid)problems[name]=name==='email'?'Indiquez une adresse complète au format nom@domaine.fr.':'Choisissez une réponse dans cette liste.'
-    }
-    report(problems)
-    if(Object.keys(problems).length){
-      const field=form.elements.namedItem(Object.keys(problems)[0]) as HTMLElement
-      requestAnimationFrame(()=>field.focus())
-      return
-    }
+    const values = new FormData(event.currentTarget)
     set('pending')
     try {
-      if (collecting) await post('signup', {id, answer, method:values.get('q2'),time:values.get('q3'),
-        email: String(values.get('email')).trim(), recontact:values.has('recontact')})
+      if (collecting) {
+        await post('signup', {
+          id,
+          answer,
+          method: values.get('q2'),
+          time: values.get('q3'),
+          email: String(values.get('email')).trim(),
+          recontact: values.has('recontact'),
+        })
+      }
       set('done')
-      requestAnimationFrame(()=>document.querySelector<HTMLElement>('.done')?.focus())
-    } catch { set('error') }
-  }
-  return <>
-    <button className="close" type="button" aria-label="Fermer" onClick={close}><X size={21}/></button>
-    {status==='done' ? <div role="status" tabIndex={-1} className="done">
-      <CircleCheck size={42}/><h2>{live ? 'Merci pour votre réponse !' : 'Aperçu terminé'}</h2>
-      <p>{live ? 'Votre demande a bien été prise en compte.' : localTest ? 'Simulation enregistrée localement.' : 'Aucune donnée n’a été envoyée. La liste d’attente est encore fermée.'}</p>
-    </div> :
-    <form noValidate onSubmit={submit}>
-      <p className="step">Étape 2 sur 2</p><h2 tabIndex={-1}>Liste d’attente</h2>
-      {Object.keys(errors).length>0&&<p role="alert">Vérifiez les champs signalés ci-dessous.</p>}
-      <p className="form-note">Tous les champs sont obligatoires sauf indication contraire.</p>
-      {!live && <p className="demo">Simulation uniquement. Utilisez une adresse fictive.</p>}
-      <p className="recap"><Check size={18}/><span>{first.title} <strong>{answer}</strong></span></p>
-      {others.map((q,i)=><label key={q.title}>{q.title}
-        <select name={'q'+(i+2)} defaultValue="" required {...invalid('q'+(i+2))} onChange={e=>clear(e.target.name)}>
-          <option value="" disabled>Choisissez une réponse</option>
-          {q.answers.map(item=><option key={item}>{item}</option>)}
-        </select>
-        {errors['q'+(i+2)]&&<span className="field-error" id={'error-q'+(i+2)}>{errors['q'+(i+2)]}</span>}
-      </label>)}
-      <label>Adresse e-mail <span className="form-note">(format nom@domaine.fr)</span><input name="email" type="email" autoComplete="email" required maxLength={254} pattern=".+@.+[.].+" placeholder="Votre adresse e-mail" {...invalid('email')} onChange={()=>clear('email')}/>
-        {errors.email&&<span className="field-error" id="error-email">{errors.email}</span>}
-      </label>
-      <label className="opt"><input type="checkbox" name="recontact"/>J’accepte d’être recontacté(e) pour un entretien sur le projet (facultatif).</label>
-      <Privacy/>
-      {status==='error' && <p role="alert">Envoi non confirmé. Vérifiez votre connexion et réessayez.</p>}
-      <button className="primary" disabled={status==='pending'}>{status==='pending'?'Envoi en cours…':'Rejoindre la liste d’attente'} <ArrowRight/></button>
-    </form>}
-  </>
-}
-
-export function App(){
-  const [route,go] = useState(address.hash)
-  useEffect(()=>{
-    const change = () => {
-      go(location.hash)
-      window.scrollTo(0,0)
-      requestAnimationFrame(()=>document.querySelector<HTMLElement>('#contenu h1')?.focus({preventScroll:true}))
+    } catch {
+      set('error')
     }
-    window.addEventListener('hashchange',change)
-    return () => window.removeEventListener('hashchange',change)
-  },[])
-  if(import.meta.env.VITE_RELEASE !== 'yes' && !localTest && routes.some(r=>r.path===route))
-    return <Workspace route={route}/>
-  return <Landing/>
+  }
+  return (
+    <>
+      <button className="close" type="button" aria-label="Fermer" onClick={close}>
+        <X size={20} aria-hidden="true" />
+      </button>
+      {status === 'done' ? (
+        <div role="status" className="done">
+          <CircleCheck size={42} aria-hidden="true" />
+          <h2>{live ? 'Merci pour votre réponse !' : 'Aperçu terminé'}</h2>
+          <p>
+            {live
+              ? 'Votre demande a bien été prise en compte.'
+              : localTest
+                ? 'Simulation enregistrée localement.'
+                : 'Aucune donnée n’a été envoyée. La liste d’attente est encore fermée.'}
+          </p>
+        </div>
+      ) : (
+        <form onSubmit={submit}>
+          <p className="step">Étape 2 sur 2</p>
+          <h2>Liste d’attente</h2>
+          {!live && <p className="demo">Simulation uniquement. Utilisez une adresse fictive.</p>}
+          <p className="recap">
+            <Check size={18} aria-hidden="true" />
+            <span>
+              {first.title} <strong>{answer}</strong>
+            </span>
+          </p>
+          {others.map((q, i) => (
+            <label key={q.title}>
+              {q.title}
+              <select name={'q' + (i + 2)} defaultValue="" required>
+                <option value="" disabled>
+                  Choisissez une réponse
+                </option>
+                {q.answers.map(item => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <label>
+            Adresse e-mail
+            <input
+              name="email"
+              type="email"
+              autoComplete={live ? 'email' : 'off'}
+              required
+              maxLength={254}
+              pattern=".+@.+[.].+"
+              placeholder="prenom.nom@ecole.fr"
+            />
+          </label>
+          <label className="opt">
+            <input type="checkbox" name="recontact" />
+            J’accepte d’être recontacté(e) pour un entretien sur le projet (facultatif).
+          </label>
+          <Privacy live={live} />
+          {status === 'error' && (
+            <p role="alert">Envoi non confirmé. Vérifiez votre connexion et réessayez.</p>
+          )}
+          <button type="submit" className="primary" disabled={status === 'pending'}>
+            {status === 'pending' ? 'Envoi en cours…' : 'Rejoindre la liste d’attente'}{' '}
+            <ArrowRight size={19} aria-hidden="true" />
+          </button>
+        </form>
+      )}
+    </>
+  )
 }
 
-function Landing(){
-  const [previous] = useState(previousVisit)
-  const [seen,show] = useState(shortcut || !!previous.answer)
+export function App() {
+  const [route, go] = useState(address.hash)
+  useEffect(() => {
+    const change = () => {
+      if (location.hash === '#contenu') return
+      go(location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  if (import.meta.env.VITE_RELEASE !== 'yes' && !localTest && isWorkspaceRoute(route)) {
+    return (
+      <Suspense fallback={<div className="workspace-loading">Chargement de l’espace candidat…</div>}>
+        <Workspace route={route} />
+      </Suspense>
+    )
+  }
+  const landingKey = isLiveRoute(route) ? 'live' : route === '#equipe' ? 'gate' : 'preview'
+  return <Landing key={landingKey} hash={route} />
+}
+
+function Landing({ hash }: { hash: string }) {
+  const live = isLiveRoute(hash)
+  const collecting = live || localTest
+  const shortcut = !collecting && hash !== '#equipe'
+  const [previous] = useState(() => previousVisit(collecting))
+  const [seen, show] = useState(shortcut || !!previous.answer)
   const [answer, choose] = useState(previous.answer)
-  const [busy,wait] = useState(false)
-  const [error,fail] = useState(false)
-  const [opened,open] = useState(false)
+  const [busy, wait] = useState(false)
+  const [error, fail] = useState(false)
+  const [opened, open] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const visitor = useRef(previous.id)
   const title = useRef<HTMLHeadingElement>(null)
-  async function qualify(value:string) {
+
+  async function qualify(value: string) {
     if (busy) return
     wait(true)
     fail(false)
     try {
       if (collecting) {
         const id = localStorage.getItem(key) || crypto.randomUUID()
-        localStorage.setItem(key,id)
+        localStorage.setItem(key, id)
         visitor.current = id
-        await post('visit',{id,answer:value,source})
-        localStorage.setItem(key+':answer',value)
+        await post('visit', { id, answer: value, source })
+        localStorage.setItem(key + ':answer', value)
       }
       choose(value)
       show(true)
-      requestAnimationFrame(()=>{window.scrollTo(0,0);title.current?.focus({preventScroll:true})})
-    } catch {fail(true)} finally { wait(false) }
+      requestAnimationFrame(() => {
+        window.scrollTo(0, 0)
+        title.current?.focus({ preventScroll: true })
+      })
+    } catch {
+      fail(true)
+    } finally {
+      wait(false)
+    }
   }
-  function join(){
+
+  function join() {
     open(true)
     dialog.current?.showModal()
-    requestAnimationFrame(()=>dialog.current?.querySelector('h2')?.focus())
   }
-  return <div className="shell">
-    <SkipLink/>
-    <header className="flex items-center justify-between">
-      <div className="brand flex items-center"><img src={mark} alt="" width={41} height={41}/>CandiTrack</div>
-      <div className="header-tools">
-        <ThemeSwitch/>
-      {import.meta.env.VITE_RELEASE !== 'yes' && !localTest && shortcut ?
-        <a href="#espace" className="candidate-link"><UserRound size={17}/> Espace candidat</a> :
-        <span className="state flex items-center gap-2"><i/> {live?'En conception':'Démonstration'}</span>}
-      </div>
-    </header>
-    <main id="contenu" tabIndex={-1}>
-      <div className={'hero '+(seen?'':'gate')}>
-        <div className="copy">
-          <div className="eyebrow"><span/> {seen?'Recherche d’alternance':'Projet étudiant'}</div>
-          {seen ? <>
-            <h1 ref={title} tabIndex={-1}>Moins de temps à préparer vos candidatures, <em>plus de temps pour trouver votre alternance.</em></h1>
-            <p className="lead">Adaptez votre CV à chaque offre, suivez vos candidatures et retrouvez les entreprises à relancer.</p>
-            <button type="button" className="primary" onClick={join}>Rejoindre la liste d’attente <ArrowRight size={21}/></button>
-          </> : <>
-            <h1 tabIndex={-1}>{highlight<0 ? first.title : <>{first.title.slice(0,highlight)}<em>{first.title.slice(highlight).replace(/ \?$/,'\u00a0?')}</em></>}</h1>
-            <div className="flex gap-3 choices" role="group" aria-label={first.title}>
-              {first.answers.map((value,i)=><button type="button" key={value} disabled={busy} onClick={()=>qualify(value)} className={i?'secondary':'primary'}>{value} <ArrowRight size={19}/></button>)}
-            </div>
-            {live && <p className="info">{config.countingNotice}</p>}
-            {error && <p role="alert">Impossible d’enregistrer votre réponse. Vérifiez la connexion et l’accès au stockage de votre navigateur, puis réessayez.</p>}
-          </>}
+
+  return (
+    <div className="shell">
+      <a
+        className="skip-link"
+        href="#contenu"
+        onClick={e => {
+          e.preventDefault()
+          const target = document.getElementById('contenu')
+          target?.focus()
+          target?.scrollIntoView({ block: 'start' })
+        }}
+      >
+        Aller au contenu principal
+      </a>
+      <header>
+        <div className="brand">
+          <img src={mark} alt="" width="38" height="38" />
+          <span>CandiTrack</span>
         </div>
-        <div className="desk-photo" aria-hidden="true"/>
-      </div>
-      {seen && <>
-        <ul className="benefits grid md:grid-cols-3">
-          {benefits.map(({icon:Icon,name,text})=><li key={name}>
-            <div className="symbol"><Icon strokeWidth={1.85}/></div>
-            <div><h2>{name}</h2><p>{text}</p></div>
-          </li>)}
-        </ul>
-        {live && config.verbatimApproved && config.quote.trim() && config.attribution.trim() && (
-          <aside className="evidence"><Quote size={22} aria-hidden="true"/>
-            <blockquote>« {config.quote} » <cite>— {config.attribution}</cite></blockquote>
-          </aside>
+        {import.meta.env.VITE_RELEASE !== 'yes' && !localTest && shortcut ? (
+          <a href="#espace" className="candidate-link">
+            <UserRound size={17} aria-hidden="true" /> Espace candidat
+          </a>
+        ) : (
+          <span className="state">
+            <i aria-hidden="true" /> {live ? 'En conception' : 'Démonstration'}
+          </span>
         )}
-      </>}
-    </main>
-    <footer><span>CandiTrack · Projet étudiant en cours de conception</span><Privacy/></footer>
-    <dialog aria-label="Inscription à la liste d’attente" ref={dialog} onClose={()=>open(false)}>
-      {opened && (answer ? <Signup id={visitor.current} answer={answer} close={()=>dialog.current?.close()}/> :
-        <div>
-          <button className="close" type="button" aria-label="Fermer" onClick={()=>dialog.current?.close()}><X size={21}/></button>
-          <p className="step">Étape 1 sur 2</p><h2 tabIndex={-1}>{first.title}</h2>
-          <div className="flex gap-3 choices">{first.answers.map(value=>
-            <button type="button" key={value} className={value==='Oui'?'primary':'secondary'} onClick={()=>{choose(value);requestAnimationFrame(()=>dialog.current?.querySelector('h2')?.focus())}}>{value}</button>
-          )}</div>
-        </div>)}
-    </dialog>
-  </div>
+      </header>
+      <main id="contenu" tabIndex={-1}>
+        <section className={'hero ' + (seen ? '' : 'gate')}>
+          <div className="copy">
+            <div className="eyebrow">
+              <span aria-hidden="true" />
+              {seen ? 'Ne postulez pas plus. Postulez mieux.' : 'Projet étudiant · Alternance'}
+            </div>
+            {seen ? (
+              <>
+                <h1 ref={title} tabIndex={-1}>
+                  Moins de temps à préparer vos candidatures,{' '}
+                  <em>plus de temps pour trouver votre alternance.</em>
+                </h1>
+                <p className="lead">
+                  Adaptez votre CV à chaque offre, suivez vos candidatures et retrouvez les
+                  entreprises à relancer.
+                </p>
+                <button type="button" className="primary" onClick={join}>
+                  Rejoindre la liste d’attente <ArrowRight size={20} aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <>
+                <h1>
+                  {highlight < 0 ? (
+                    first.title
+                  ) : (
+                    <>
+                      {first.title.slice(0, highlight)}
+                      <em>{first.title.slice(highlight).replace(/ \?$/, '\u00a0?')}</em>
+                    </>
+                  )}
+                </h1>
+                <div className="choices" role="group" aria-label={first.title}>
+                  {first.answers.map((value, i) => (
+                    <button
+                      type="button"
+                      key={value}
+                      disabled={busy}
+                      onClick={() => qualify(value)}
+                      className={i ? 'secondary' : 'primary'}
+                    >
+                      {value} <ArrowRight size={18} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                {live && <p className="info">{config.countingNotice}</p>}
+                {error && (
+                  <p role="alert">
+                    Impossible d’enregistrer votre réponse. Vérifiez la connexion et l’accès au
+                    stockage de votre navigateur, puis réessayez.
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+          <Flight />
+        </section>
+        {seen && (
+          <section className="benefits-section" aria-label="Bénéfices clés">
+            <ul className="benefits">
+              {benefits.map(({ step, icon: Icon, name, text }) => (
+                <li key={name}>
+                  <div className="benefit-head">
+                    <div className="symbol" aria-hidden="true">
+                      <Icon strokeWidth={1.85} />
+                    </div>
+                    <span className="pillar-tag">{step}</span>
+                  </div>
+                  <div>
+                    <h2>{name}</h2>
+                    <p>{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {live &&
+              config.verbatimApproved &&
+              config.quote.trim() &&
+              config.attribution.trim() && (
+                <aside className="evidence">
+                  <Quote size={22} aria-hidden="true" />
+                  <blockquote>
+                    « {config.quote} » <cite>— {config.attribution}</cite>
+                  </blockquote>
+                </aside>
+              )}
+          </section>
+        )}
+      </main>
+      <footer>
+        <span>CandiTrack · Projet étudiant en cours de conception</span>
+        <Privacy live={live} />
+      </footer>
+      <dialog
+        aria-label="Inscription à la liste d’attente"
+        ref={dialog}
+        onClose={() => open(false)}
+      >
+        {opened &&
+          (answer ? (
+            <Signup
+              id={visitor.current}
+              answer={answer}
+              live={live}
+              collecting={collecting}
+              close={() => dialog.current?.close()}
+            />
+          ) : (
+            <div>
+              <button
+                className="close"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => dialog.current?.close()}
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+              <p className="step">Étape 1 sur 2</p>
+              <h2>{first.title}</h2>
+              <div className="choices">
+                {first.answers.map(value => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={value === 'Oui' ? 'primary' : 'secondary'}
+                    onClick={() => choose(value)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+      </dialog>
+    </div>
+  )
 }
-if (!import.meta.env.SSR) createRoot(document.getElementById('root')!).render(<App/>)
+
+if (!import.meta.env.SSR) createRoot(document.getElementById('root')!).render(<App />)

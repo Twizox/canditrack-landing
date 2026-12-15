@@ -3,33 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <script>
-      // Appliquer la préférence avant le premier affichage, y compris hors ligne.
-      (() => {
-        let theme
-        try { theme = localStorage.getItem('ct:theme') } catch {}
-        document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
-          ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-      })()
-    </script>
+    <title>CandiTrack — Adapter son CV et suivre ses candidatures d’alternance</title>
+    <meta
+      name="description"
+      content="Ne postulez pas plus. Postulez mieux. Adaptez votre CV à chaque offre d’alternance, suivez vos candidatures et planifiez vos relances au même endroit."
+    />
+    <meta name="theme-color" content="#F6F4EE" />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex,nofollow" />
-    <!-- Description neutre : la promesse du produit n’apparaît qu’après la question de qualification, y compris dans l’aperçu des liens partagés. -->
-    <meta name="description" content="CandiTrack, projet étudiant sur la recherche d’alternance." />
-    <meta property="og:title" content="CandiTrack · Projet étudiant" />
-    <meta property="og:description" content="Une question rapide sur votre recherche d’alternance." />
+    <link rel="icon" type="image/svg+xml" href="./src/mark.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <link rel="icon" type="image/svg+xml" href="./src/mark.svg" />
-    <title>CandiTrack · Projet étudiant</title>
+    <meta property="og:site_name" content="CandiTrack" />
+    <meta
+      property="og:title"
+      content="CandiTrack — Ne postulez pas plus. Postulez mieux."
+    />
+    <meta
+      property="og:description"
+      content="Adaptez votre CV à chaque offre d’alternance, suivez vos candidatures et retrouvez les entreprises à relancer."
+    />
+    <meta
+      property="og:image"
+      content="https://vinc3e.github.io/canditrack-landing/og-canditrack.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="CandiTrack — Ne postulez pas plus. Postulez mieux. Personnaliser, Organiser, Progresser."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="CandiTrack — Ne postulez pas plus. Postulez mieux."
+    />
+    <meta
+      name="twitter:description"
+      content="Adaptez votre CV à chaque offre d’alternance, suivez vos candidatures et retrouvez les entreprises à relancer."
+    />
+    <meta
+      name="twitter:image"
+      content="https://vinc3e.github.io/canditrack-landing/og-canditrack.png"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CandiTrack",
+        "inLanguage": "fr-FR",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Adaptez votre CV à chaque offre d’alternance, suivez vos candidatures et planifiez vos relances au même endroit."
+      }
+    </script>
   </head>
   <body>
     <div id="root">
-      <section style="max-width:38rem;margin:14vh auto;padding:2rem;color:#251649;font:18px/1.6 system-ui">
-        <h1 style="color:#6940d3">CandiTrack</h1>
-        <p>Cette version de CandiTrack est en préparation. Les inscriptions sont fermées.</p>
-        <a id="local-preview" hidden href="./dist/index.html">Ouvrir la démonstration locale</a>
+      <section style="max-width:40rem;margin:12vh auto;padding:2rem;color:#132623;font:17px/1.6 system-ui,sans-serif">
+        <h1 style="color:#145C4E;font-size:2rem;margin:0 0 0.75rem">CandiTrack</h1>
+        <p style="margin:0 0 1rem">Ne postulez pas plus. Postulez mieux. Adaptez votre CV à chaque offre d’alternance, suivez vos candidatures et retrouvez les entreprises à relancer.</p>
+        <p style="font-size:0.95rem;color:#526762">Activez JavaScript pour utiliser l’application interactive.</p>
+        <a id="local-preview" hidden href="./dist/index.html" style="color:#145C4E;font-weight:600">Ouvrir la démonstration locale</a>
       </section>
     </div>
     <script id="local-open">

@@ -1,71 +1,444 @@
-.opps{min-width:0}
-.opps .filterbar{padding:0 0 20px}
-.opps .filterbar label{background:var(--surface)}
-.vacancies,.smart-layout{display:grid;grid-template-columns:minmax(295px, .82fr) minmax(0,1.28fr);gap:22px;align-items:start}
-.offer-list{display:grid;gap:10px}
-.offer-list button,.op-meta,.op-meta span,.op-row,.op-buttons,.outline-btn,.progress-cv,.progress-cv li,.skill-tags,.cv-import,.upload-field,.opps label.evidence-row{display:flex;align-items:center}
-.offer-list button{gap:14px;background:var(--surface);border-radius:16px;border:1px solid var(--line);text-align:left;padding:17px}
-.offer-list button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--tint)}
-.offer-list button:hover{border-color:var(--accent)}
-.offer-list svg{margin-left:auto;color:var(--muted);flex:none}
-.offer-detail,.smart-body,.offer-editor{padding:clamp(19px,2.4vw,36px);min-width:0;overflow-wrap:anywhere}
-.op-row{justify-content:space-between;gap:12px;flex-wrap:wrap}
-.op-row>b,.example,.opps .empty button{color:var(--accent);font-weight:650}
-.demo-tag,.skill-tags span{padding:6px 11px;background:var(--tint);color:var(--accent);font-size:12px;font-weight:600;border-radius:9px}
-.workspace .offer-detail h2{font-size:clamp(21px,2vw,29px);margin:18px 0 9px}
-.op-meta,.op-meta span,.skill-tags,.op-buttons{gap:9px;flex-wrap:wrap}
-.op-meta{gap:15px;color:var(--muted);font-size:13px}
-.opps h3{margin:26px 0 11px;font-size:15px;font-weight:700}
-.opps p{line-height:1.65;color:var(--muted)}
-.skill-tags span{background:var(--raised);color:var(--muted)}
-.op-buttons{margin-top:24px;padding-top:20px;border-top:1px solid var(--rule);gap:12px}
-.outline-btn{gap:8px;justify-content:center;padding:11px 15px;background:var(--surface);color:var(--accent);font-size:14px;font-weight:600;border-radius:12px;border:1px solid var(--outline);min-height:45px}
-.outline-btn:hover{background:var(--tint)}
-.editor .outline-btn{margin-top:18px}
-.opps label:not(.filterbar label){font-size:14px;font-weight:600;display:block;margin:17px 0}
-.opps textarea,.op-fields input{border:1px solid var(--outline);background:var(--surface);border-radius:11px;width:100%;display:block;padding:13px;font-size:15px;font-weight:400;line-height:1.6;margin-top:8px;resize:vertical;min-width:0}
-.opps textarea:focus,.op-fields input:focus{outline:2px solid var(--accent)}
-.op-fields{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.opps .op-fields label{min-width:0}
-.opps button:disabled{opacity:.52;cursor:not-allowed}
-.offer-editor .primary{margin-top:20px}
-.smart-layout{grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr)}
-.progress-cv{gap:22px;margin-bottom:24px;list-style:none}
-.progress-cv li{gap:9px;font-weight:600;color:var(--muted)}
-.progress-cv span{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--raised);font-size:13px}
-.progress-cv .reached{color:var(--accent)}
-.reached span{background:var(--solid);color:white}
-.cv-import,.upload-field{flex-direction:column;gap:8px;align-items:center;text-align:center}
-.cv-import{margin:22px 0;padding:19px;border:1px dashed var(--accent);background:var(--tint);border-radius:15px;color:var(--accent)}
-.offer-editor .upload-field{align-items:flex-start}
-.opps .panel.smart-body h2{font-size:20px}
-.smart-body h2+p,.smart-body [role=status]{margin-top:12px}
-.smart .description{margin-top:16px;max-height:300px;overflow:auto;white-space:pre-line}
-.smart .offer-detail select{font-size:14px;text-overflow:ellipsis}
-.opps .smart-body label.evidence-row{display:flex;align-items:flex-start;border:1px solid var(--rule);padding:14px;border-radius:13px;gap:13px;cursor:pointer;margin:9px 0}
-.evidence-row:has(:checked){background:var(--tint);border-color:var(--accent)!important}
-.evidence-row input{width:18px;height:18px;flex:none;accent-color:var(--accent);margin-top:2px}
-.cv-tip{background:var(--raised);padding:16px;margin:17px 0;border-radius:13px}
-.cv-final{margin-top:16px!important;box-shadow:0 6px 24px #031d4008}
-@media(min-width:1001px) and (max-width:1180px){.rail nav a{font-size:13px;gap:7px;padding:13px 10px}}
-@media(max-width:1000px){.rail{flex-direction:column;gap:14px}.rail nav{justify-content:space-between;width:100%}.rail nav a{padding:7px;font-size:12px}.rail nav b{display:none}}
-@media(max-width:899px){
- .vacancies,.smart-layout{grid-template-columns:minmax(0,1fr);gap:16px}
- .offer-list{overflow-y:auto;max-height:310px;padding:2px}
- .offer-list button{padding:12px}
- .offer-detail{scroll-margin:15px}
- .op-fields{display:block}
- .smart .offer-detail{grid-row:1}
- .smart .offer-detail .description{max-height:120px}
- .opps .intro .outline-btn,.op-buttons>*{width:100%}
- .progress-cv{font-size:12px;justify-content:space-between;gap:6px}
- .progress-cv li{gap:6px}
+/* ==========================================================================
+   CandiTrack Offres & Smart CV Intake — Editorial Forest
+   ========================================================================== */
+
+.opps {
+  min-width: 0;
 }
-@media(max-width:650px){
- .rail nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .rail nav a{flex-direction:row;font-size:11px;gap:4px;padding:10px 0}
- .rail nav svg{width:15px}
- .progress-cv li{flex-direction:column;font-size:11px}
- .opps .primary{white-space:normal}
+
+.opps .filterbar {
+  padding: 0 0 18px;
 }
-@media(max-width:370px){.rail nav a{flex-direction:column;font-size:10px}}
+
+.opps .filterbar label {
+  background: var(--ct-surface);
+}
+
+.offer-count,
+.offer-count label,
+.missions summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back-results {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.offer-count {
+  justify-content: space-between;
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+}
+
+.offer-count strong {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ct-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace .opps .offer-count label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ct-ink-secondary);
+  font-weight: 500;
+  margin: 0;
+  cursor: pointer;
+}
+
+.offer-count input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ct-forest);
+}
+
+.vacancies,
+.smart-layout {
+  display: grid;
+  grid-template-columns: minmax(295px, 0.84fr) minmax(0, 1.26fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.offer-list {
+  display: grid;
+  gap: 10px;
+}
+
+.offer-list button,
+.op-meta,
+.op-meta span,
+.op-row,
+.op-buttons,
+.skill-tags,
+.cv-import,
+.upload-field {
+  display: flex;
+  align-items: center;
+}
+
+.offer-list button {
+  gap: 14px;
+  background: var(--ct-surface);
+  border-radius: var(--ct-radius-md);
+  border: 1px solid var(--ct-border);
+  text-align: left;
+  padding: 16px;
+  color: inherit;
+  scroll-margin: 20px;
+}
+
+.offer-list button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.offer-list button:hover {
+  border-color: var(--ct-border-forest);
+  background: var(--ct-paper);
+}
+
+.offer-list button[aria-pressed="true"] {
+  border-color: var(--ct-forest);
+  box-shadow: inset 0 0 0 1px var(--ct-forest);
+  background: var(--ct-forest-tint);
+}
+
+.offer-list > button > svg {
+  margin-left: auto;
+  color: var(--ct-ink-subtle);
+  flex: none;
+}
+
+.offer-list .monogram svg {
+  margin: 0;
+  color: inherit;
+}
+
+.offer-list .tracked {
+  color: var(--ct-forest);
+}
+
+.offer-detail,
+.smart-body,
+.offer-editor {
+  padding: clamp(20px, 2.4vw, 34px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.offer-detail:focus {
+  outline: none;
+}
+
+.offer-detail:focus-visible {
+  outline: 2.5px solid var(--ct-forest);
+  outline-offset: 3px;
+}
+
+.op-row {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.op-row > b,
+.example,
+.opps .empty button {
+  color: var(--ct-forest);
+  font-weight: 650;
+  background: transparent;
+  border: 0;
+  padding: 4px 2px;
+}
+
+.example:hover,
+.opps .empty button:hover {
+  color: var(--ct-forest-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.demo-tag,
+.skill-tags span {
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--ct-radius-xs);
+}
+
+.demo-tag {
+  background: var(--ct-sage-soft);
+  color: var(--ct-forest);
+}
+
+.workspace .offer-detail h2 {
+  font-size: clamp(21px, 2vw, 28px);
+  margin: 14px 0 8px;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.op-meta,
+.op-meta span,
+.skill-tags,
+.op-buttons {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.op-meta {
+  gap: 16px;
+  color: var(--ct-ink-secondary);
+  font-size: 13.5px;
+}
+
+.op-meta svg {
+  color: var(--ct-forest);
+}
+
+.opps h3 {
+  margin: 24px 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ct-ink);
+  letter-spacing: -0.01em;
+}
+
+.opps p {
+  line-height: 1.65;
+  color: var(--ct-ink-secondary);
+}
+
+.offer-detail > h3 + p {
+  white-space: pre-line;
+}
+
+.skill-tags span {
+  background: var(--ct-surface-subtle);
+  color: var(--ct-ink);
+  border: 1px solid var(--ct-border-subtle);
+}
+
+.op-buttons {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ct-border-subtle);
+  gap: 10px;
+}
+
+.offer-detail .op-buttons > * {
+  flex: 1 1 auto;
+}
+
+.opps label:not(.filterbar label):not(.offer-count label) {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  margin: 16px 0;
+}
+
+.opps textarea,
+.op-fields input {
+  border: 1px solid var(--ct-border-strong);
+  background: var(--ct-surface);
+  color: var(--ct-ink);
+  border-radius: var(--ct-radius-sm);
+  width: 100%;
+  display: block;
+  padding: 12px 13px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  margin-top: 8px;
+  resize: vertical;
+  min-width: 0;
+}
+
+.opps textarea:focus,
+.op-fields input:focus {
+  border-color: var(--ct-forest);
+  box-shadow: var(--ct-focus-ring);
+}
+
+.op-fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.opps .op-fields label {
+  min-width: 0;
+}
+
+.offer-editor .primary {
+  margin-top: 18px;
+}
+
+.smart-layout {
+  grid-template-columns: minmax(0, 1.55fr) minmax(275px, 1fr);
+}
+
+.cv-import,
+.upload-field {
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+}
+
+.cv-import {
+  margin: 20px 0;
+  padding: 24px 20px;
+  border: 1.5px dashed var(--ct-border-forest);
+  background: var(--ct-forest-tint);
+  border-radius: var(--ct-radius-md);
+  color: var(--ct-forest);
+}
+
+.offer-editor .upload-field {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.opps .panel.smart-body h2 {
+  font-size: 19px;
+}
+
+.smart-body h2 + p,
+.smart-body [role="status"] {
+  margin-top: 10px;
+}
+
+.smart-body .primary {
+  width: 100%;
+}
+
+.opps .smart-body textarea {
+  max-height: 42vh;
+}
+
+.smart .description {
+  margin-top: 12px;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre-line;
+}
+
+.smart .offer-detail select {
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.target-offer .missions {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.missions summary {
+  color: var(--ct-forest);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.opps .target-offer h2 {
+  font-size: 22px;
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .vacancies .offer-detail {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100svh - 32px);
+    overflow: auto;
+  }
+}
+
+@media (max-width: 899px) {
+  .back-results {
+    display: flex;
+    color: var(--ct-forest);
+    font-weight: 650;
+    margin: 0 0 16px;
+    font-size: 13px;
+    background: transparent;
+    border: 0;
+    padding: 4px 0;
+  }
+  .vacancies,
+  .smart-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .offer-list {
+    overflow-y: auto;
+    max-height: 300px;
+    padding: 2px;
+  }
+  .offer-list button {
+    padding: 13px;
+  }
+  .offer-detail {
+    scroll-margin: 15px;
+  }
+  .op-fields {
+    display: block;
+  }
+  .smart .offer-detail {
+    grid-row: 1;
+    padding: 18px;
+  }
+  .smart .offer-detail .description {
+    max-height: 120px;
+  }
+  .smart .offer-detail .op-buttons {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+  .smart .offer-detail label {
+    margin: 12px 0;
+  }
+  .opps .target-offer h2 {
+    font-size: 19px;
+  }
+  .opps .smart-body textarea {
+    font-size: 16px;
+  }
+  .opps .intro .outline-btn,
+  .op-buttons > * {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .opps .intro,
+  .workspace .intro {
+    gap: 13px;
+    margin-bottom: 16px;
+  }
+  .opps .filterbar {
+    padding-bottom: 13px;
+  }
+  .opps .offer-count label,
+  .offer-count strong {
+    font-size: 12.5px;
+  }
+  .offer-list {
+    max-height: 265px;
+  }
+  .offer-detail .op-buttons {
+    margin-top: 15px;
+    padding-top: 15px;
+  }
+  .opps .primary {
+    white-space: normal;
+  }
+}

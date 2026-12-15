@@ -35,13 +35,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm test
       - run: npm run release
         env:
           VITE_RELEASE: 'yes'
+          VITE_LOCAL_TEST: 'no'
+      - name: Vérifier l’isolation de la page de campagne
+        run: |
+          ! grep -q 'Espace candidat' dist/index.html
+          ! grep -q 'Camille Martin' dist/index.html
+          ! grep -q 'Smart CV' dist/index.html
+          grep -q "object-src 'none'" dist/index.html
+          mkdir public-release
+          cp dist/index.html public-release/index.html
+          cp public/og-canditrack.png public-release/og-canditrack.png
+          cp public/favicon-48.png public-release/favicon-48.png
+          cp public/apple-touch-icon.png public-release/apple-touch-icon.png
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: public-release
   deploy:
     needs: build
     permissions:

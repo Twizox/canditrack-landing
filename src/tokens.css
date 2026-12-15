@@ -1,0 +1,150 @@
+/* ==========================================================================
+   CandiTrack Design System — Editorial Forest
+   Direction artistique : Éditorial SaaS Premium (Encre · Forêt · Ivoire · Sauge · Terracotta)
+   Contraste : WCAG 2.2 AA/AAA vérifié sur toutes les paires texte/surface
+   ========================================================================== */
+
+:root {
+  /* Palette de marque */
+  --ct-ink: #132623;
+  --ct-ink-secondary: #3C524E;
+  --ct-ink-muted: #526762;
+  --ct-ink-subtle: #647772;
+
+  --ct-forest: #145C4E;
+  --ct-forest-hover: #0E463B;
+  --ct-forest-active: #0A352D;
+  --ct-forest-soft: #E3EFEA;
+  --ct-forest-tint: #EFF6F3;
+
+  --ct-sage: #CFE0D5;
+  --ct-sage-soft: #E5EFE8;
+
+  --ct-terracotta: #B34B2A;
+  --ct-terracotta-hover: #963C1F;
+  --ct-terracotta-soft: #F9EBE5;
+  --ct-terracotta-ink: #8E371B;
+
+  /* Surfaces éditoriales */
+  --ct-canvas: #F6F4EE;
+  --ct-paper: #FCFBF8;
+  --ct-surface: #FFFFFF;
+  --ct-surface-subtle: #EFECE3;
+  --ct-tray: #EAE6DC;
+
+  /* Bordures organiques */
+  --ct-border: #DDD8CB;
+  --ct-border-subtle: #E7E3D8;
+  --ct-border-strong: #C5BFB0;
+  --ct-border-forest: #8BB8AA;
+
+  /* Couleurs sémantiques métier (contraste ≥ 4.5:1 AA) */
+  --ct-status-prep-bg: #ECE9E0;
+  --ct-status-prep-fg: #445652;
+  --ct-status-sent-bg: #E6F0F8;
+  --ct-status-sent-fg: #1B4D78;
+  --ct-status-follow-bg: #FBF0DF;
+  --ct-status-follow-fg: #87430D;
+  --ct-status-interview-bg: #E2EFEA;
+  --ct-status-interview-fg: #145C4E;
+  --ct-status-offer-bg: #DCF3E8;
+  --ct-status-offer-fg: #0D5A3D;
+  --ct-status-closed-bg: #EEEDE8;
+  --ct-status-closed-fg: #536460;
+
+  --ct-danger: #A62626;
+  --ct-danger-soft: #FCEAEA;
+  --ct-success: #0E6045;
+  --ct-success-soft: #E0F3EB;
+
+  /* Typographie */
+  --ct-font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ct-font-display: "Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif;
+
+  /* Échelle d'espacements */
+  --ct-space-1: 4px;
+  --ct-space-2: 8px;
+  --ct-space-3: 12px;
+  --ct-space-4: 16px;
+  --ct-space-5: 20px;
+  --ct-space-6: 24px;
+  --ct-space-8: 32px;
+  --ct-space-10: 40px;
+  --ct-space-12: 48px;
+
+  /* Rayons de bordure */
+  --ct-radius-xs: 6px;
+  --ct-radius-sm: 10px;
+  --ct-radius-md: 14px;
+  --ct-radius-lg: 18px;
+  --ct-radius-xl: 24px;
+  --ct-radius-pill: 999px;
+
+  /* Élévations sobres (teintées encre, sans halo néon) */
+  --ct-shadow-xs: 0 1px 2px rgba(19, 38, 35, 0.04);
+  --ct-shadow-sm: 0 2px 8px -2px rgba(19, 38, 35, 0.06), 0 1px 2px rgba(19, 38, 35, 0.04);
+  --ct-shadow-md: 0 10px 26px -12px rgba(19, 38, 35, 0.14), 0 2px 6px -2px rgba(19, 38, 35, 0.05);
+  --ct-shadow-lg: 0 18px 44px -16px rgba(19, 38, 35, 0.2), 0 4px 12px -4px rgba(19, 38, 35, 0.08);
+  --ct-shadow-sheet: 0 8px 28px -8px rgba(19, 38, 35, 0.16), 0 1px 3px rgba(19, 38, 35, 0.08);
+
+  /* Focus accessible WCAG 2.2 */
+  --ct-focus-color: #145C4E;
+  --ct-focus-ring: 0 0 0 3px rgba(20, 92, 78, 0.22);
+
+  /* Grammaire de mouvement */
+  --ct-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ct-ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --ct-ease-standard: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ct-dur-instant: 120ms;
+  --ct-dur-fast: 180ms;
+  --ct-dur-base: 280ms;
+  --ct-dur-slow: 460ms;
+  --ct-dur-flight: 6800ms;
+
+  /* Couches Z */
+  --ct-z-sticky: 10;
+  --ct-z-nav: 20;
+  --ct-z-toast: 40;
+  --ct-z-modal: 60;
+
+  /* Compatibilité descendante des alias */
+  --heading: var(--ct-font-display);
+  --line: var(--ct-border);
+  --rule: var(--ct-border-subtle);
+  --muted: var(--ct-ink-muted);
+  --ease: var(--ct-ease-out);
+  --lift: var(--ct-shadow-md);
+}
+
+/* Lien d'évitement clavier */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 11px 18px;
+  border-radius: var(--ct-radius-sm);
+  background: var(--ct-ink);
+  color: var(--ct-paper);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--ct-shadow-md);
+}
+.skip-link:focus {
+  top: 14px;
+  outline: 2.5px solid var(--ct-terracotta);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

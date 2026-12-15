@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, ChevronRight, LayoutDashboard, LogOut, Pencil, Plus, Search, X, Clock3, ListChecks, RotateCcw, Send, Video } from 'lucide-react'
 import { Company } from './Company'
-import { Panorama } from './Flight'
+import { ResponsivePanels, SkipLink, ThemeSwitch } from './Appearance'
 import mark from './mark.svg'
 import './workspace.css'
 import { SearchCheck, Sparkles } from 'lucide-react'
@@ -51,7 +51,15 @@ function restore():Data {
 }
 function Pop({children,close,title}:{children:ReactNode,close:()=>void,title:string}){
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(()=>{ref.current?.showModal()},[])
+  useEffect(()=>{
+    const trigger=document.activeElement
+    const dialog=ref.current
+    dialog?.showModal()
+    return ()=>{
+      dialog?.close()
+      if(trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({preventScroll:true})
+    }
+  },[])
   return <dialog className="editor" ref={ref} onClose={close} aria-label={title}>
     <button className="close" type="button" aria-label="Fermer" onClick={close}><X size={20}/></button>
     <h2>{title}</h2>{children}
@@ -68,17 +76,19 @@ export function Workspace({route}:{route:string}){
   const [done,completed] = useState(false)
   const [notice,notify]=useState<{text:string,undo?:Task}|null>(null)
   useEffect(()=>{
-    if(!notice) return
-    const timer=window.setTimeout(()=>notify(null),notice.undo?7000:3500)
+    if(!notice || notice.undo) return
+    const timer=window.setTimeout(()=>notify(null),4500)
     return ()=>window.clearTimeout(timer)
   },[notice])
   function toggle(t:Task){
+    requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.feedback-inline button')?.focus())
     save({jobs,tasks:tasks.map(x=>x.id===t.id?{...x,done:!x.done}:x)})
-    notify({text:t.done?'Action remise à faire':'Action terminée',undo:t})
+    notify({text:t.done?'Action rouverte':'Action terminée',undo:t})
   }
   function undo(t:Task){
     save({jobs,tasks:tasks.map(x=>x.id===t.id?{...x,done:t.done}:x)})
     notify({text:'Modification annulée'})
+    requestAnimationFrame(()=>document.getElementById('task-'+t.id)?.focus())
   }
   const [temporary,warn] = useState(false)
   const [target,setTarget] = useState<Offer|null>(null)
@@ -147,9 +157,9 @@ export function Workspace({route}:{route:string}){
   const taskRows = (items:Task[])=>items.length?items.map(t=>{
     const job=jobs.find(j=>j.id===t.job)!
     return <div key={t.id} className={'task-line '+(t.done?'finished':'')}>
-      <input type="checkbox" checked={t.done} aria-label={t.title} onChange={()=>toggle(t)}/>
+      <input id={'task-'+t.id} type="checkbox" checked={t.done} aria-label={t.title} onChange={()=>toggle(t)}/>
       <button onClick={()=>edit({type:'task',task:t})}>
-        <strong>{t.title}</strong><small>{job.company} <span>·</span> <time className={t.due<=today()&&!t.done?'urgent':''}>{pretty(t.due)}</time></small>
+        <strong>{t.title}</strong><small>{job.company} <span>·</span> <time dateTime={t.due} className={t.due<=today()&&!t.done?'urgent':''}>{!t.done&&t.due<today()?'En retard · ':''}{pretty(t.due)}</time></small>
       </button>
       <button aria-label={'Modifier '+t.title} className="mini" onClick={()=>edit({type:'task',task:t})}><Pencil size={15}/></button>
     </div>
@@ -163,25 +173,37 @@ export function Workspace({route}:{route:string}){
   const selected = modal?.type==='job'?modal.job:null
   const task=modal?.type==='task'?modal.task:null
   return <div className="workspace">
-    <aside className="rail">
+    <SkipLink/>
+    <aside className="rail" aria-label="Menu du compte">
       <a className="brand flex items-center" href="#"><img alt="" src={mark}/>CandiTrack</a>
-      <nav aria-label="Espace candidat">{routes.map(r=><a key={r.path} href={r.path} aria-label={r.name} onClick={()=>{if(r===current)window.scrollTo(0,0)}} aria-current={r===current?'page':undefined}>
-        <r.icon size={19}/><span className="full-label">{r.name}</span><span className="short-label" aria-hidden="true">{r.short}</span>{r.path==='#actions'&&pending.length>0&&<b>{pending.length}</b>}
+      <nav aria-label="Espace candidat">{routes.map(r=><a key={r.path} href={r.path} aria-label={r.name===r.short?undefined:r.short+' – '+r.name} onClick={()=>{if(r===current)window.scrollTo(0,0)}} aria-current={r===current?'page':undefined}>
+        <r.icon size={19}/><span className="full-label">{r.name}</span><span className="short-label">{r.short}</span>{r.path==='#actions'&&pending.length>0&&<b>{pending.length}<span className="sr-only"> à faire</span></b>}
       </a>)}</nav>
       <div className="rail-end">
         <button onClick={()=>edit({type:'reset'})}><RotateCcw size={16}/>Réinitialiser la démo</button>
         <a href="#"><LogOut size={17}/>Retour au site</a>
       </div>
     </aside>
-    <div className="desk" role="main">
+    <div className="desk" id="contenu" tabIndex={-1} role="main">
       <div className="desk-top">
-        <span className="profile"><b>CM</b><span>Camille Martin<small>Profil de démonstration</small></span></span>
+        <div className="profile-tools"><ThemeSwitch/><span className="profile"><b>CM</b><span>Camille Martin<small>Profil de démonstration</small></span></span></div>
         <span className="today"><CalendarDays size={16}/>{new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
       </div>
       {opportunities ? <Opportunities route={route} initial={target} catalog={allOffers} remember={remember} tracked={tracked} follow={follow} resetFilter={()=>{filterBy('all');search('')}}/> : <>
       <div key={route} className={home?'intro welcome':'intro'}>
-        {home&&<Panorama/>}
-        <div><h1>{home?'Bonjour, Camille !':current.name}</h1>
+        {home&&<div className="week">
+          <p className="week-title">Actions des 7 prochains jours</p>
+          <ol>{Array.from({length:7},(_,i)=>{
+            const date=today(i)
+            const count=pending.filter(t=>t.due===date).length
+            const day=new Date(date+'T12:00')
+            return <li key={date} aria-current={i===0?'date':undefined}>
+              <time dateTime={date}><span>{day.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><b>{day.getDate()}</b></time>
+              <span className="week-count">{count||'–'}<span className="sr-only">{count===0?' aucune action':count===1?' action':' actions'}</span></span>
+            </li>
+          })}</ol>
+        </div>}
+        <div><h1 tabIndex={-1}>{home?'Bonjour, Camille !':current.name}</h1>
           <p>{home?(dueCount?dueCount+(dueCount===1?' action à traiter':' actions à traiter')+' aujourd’hui.':'Vous êtes à jour pour aujourd’hui.') :
             list?'Suivez chaque candidature et préparez la prochaine étape.':actions?'Vos tâches, par ordre d’échéance.':'Pour programmer un rendez-vous, passez la candidature au statut « Entretien ».'}</p>
         </div>
@@ -197,10 +219,11 @@ export function Workspace({route}:{route:string}){
         ].map(t=><a href={t.to} key={t.to} onClick={()=>{filterBy('active');search('')}}><span><t.icon size={23}/></span><div><b key={t.n}>{t.n}</b><small>{t.label}</small></div><ChevronRight size={17}/></a>)}
       </div>}
       <div key={'board'+route} className={home?'board':'board solo'}>
+        <ResponsivePanels breakpoint={800}>
         {(home||list)&&<section className="panel applications">
-          <div className="panel-title"><h2>{home?'Candidatures en cours':'Mes candidatures'}</h2>{home&&<a href="#candidatures" onClick={()=>{filterBy('active');search('')}}>Tout voir <ArrowRight size={15}/></a>}</div>
+          <div className="panel-title"><h2>{home?'Candidatures en cours':'Mes candidatures'}</h2>{home&&<a href="#candidatures" aria-label="Tout voir – candidatures en cours" onClick={()=>{filterBy('active');search('')}}>Tout voir <ArrowRight size={15}/></a>}</div>
           {list&&<div className="filterbar">
-            <label><Search size={17}/><input aria-label="Rechercher" type="search" value={query} onChange={e=>search(e.target.value)} placeholder="Poste, entreprise, ville…"/></label>
+            <label><Search size={17}/><span>Recherche</span><input aria-label="Recherche par poste, entreprise ou ville" type="search" value={query} onChange={e=>search(e.target.value)} placeholder="Poste, entreprise, ville…"/></label>
             <select aria-label="Filtrer par statut" value={filter} onChange={e=>filterBy(e.target.value)}><option value="active">En cours</option><option value="all">Tous les statuts</option>{stages.map((s,i)=><option key={s} value={i}>{s}</option>)}</select>
           </div>}
           {shown.map(j=><button key={j.id} className="job-line" onClick={()=>openJob(j)}>
@@ -212,12 +235,21 @@ export function Workspace({route}:{route:string}){
         </section>}
         <div className="sidepanels">
           {(home||actions)&&<section className="panel">
-            <div className="panel-title"><h2>Mes actions</h2>{home?<a href="#actions">Tout voir <ArrowRight size={15}/></a>:null}</div>
+            <div className="panel-title"><h2>Mes actions</h2>{home?<a href="#actions" aria-label="Tout voir – mes actions">Tout voir <ArrowRight size={15}/></a>:null}</div>
             {home&&ordered.length>0&&<div className="day-progress">
               <span>Actions terminées</span><span>{ordered.length-pending.length} sur {ordered.length}</span>
               <div><i style={{width:100*(1-pending.length/ordered.length)+'%'}}/></div>
             </div>}
             {actions&&<div className="tabs"><button aria-pressed={!done} onClick={()=>completed(false)}>À faire ({pending.length})</button><button aria-pressed={done} onClick={()=>completed(true)}>Terminées ({ordered.length-pending.length})</button></div>}
+            <div className="feedback feedback-inline" role="status">{notice?.undo&&<div>
+              <Check size={18}/>{notice.text}
+              <button onClick={()=>{if(notice.undo)undo(notice.undo)}}>Annuler</button>
+              <button onClick={()=>{
+                notify(null)
+                const next=document.querySelector<HTMLElement>('.task-line input')??document.querySelector<HTMLElement>('.sidepanels .panel-title a, .tabs button')
+                next?.focus()
+              }} aria-label="Fermer la notification"><X size={15}/></button>
+            </div>}</div>
             {taskRows(home?pending.slice(0,3):ordered.filter(t=>t.done===done))}
           </section>}
           {(home||route==='#entretiens')&&<section className="panel">
@@ -226,34 +258,35 @@ export function Workspace({route}:{route:string}){
           </section>}
           {route==='#entretiens'&&meetings.length>upcoming.length&&<section className="panel"><div className="panel-title"><h2>Passés</h2></div>{meetingRows(meetings.filter(j=>!upcoming.includes(j)))}</section>}
         </div>
+        </ResponsivePanels>
       </div>
       </>}
       <p className="session-note">{temporary?'Les modifications seront perdues au rechargement.':'Démo locale · Vos candidatures restent dans cet onglet. Téléchargez votre CV avant de quitter Smart CV.'}</p>
       <div className="mobile-tools"><button onClick={()=>edit({type:'reset'})}>Réinitialiser la démo</button><a href="#">Retour au site</a></div>
     </div>
-    <div className="feedback" role="status">{notice&&<div key={notice.text}>
+    <div className="feedback" role="status" aria-atomic="true">{notice&&!notice.undo&&<div key={notice.text}>
       <Check size={18}/>{notice.text}
-      {notice.undo&&<button onClick={()=>undo(notice.undo!)}>Annuler</button>}
       <button onClick={()=>notify(null)} aria-label="Fermer la notification"><X size={15}/></button>
     </div>}</div>
     {modal&&<Pop close={close} title={selected?'Ma candidature':task?(tasks.some(t=>t.id===task.id)?'Modifier l’action':'Nouvelle action'):'Réinitialiser la démo ?'}>
       <form onSubmit={submit}>
+        {modal.type!=='reset'&&<p className="form-note">Les champs marqués d’un astérisque (*) sont obligatoires.</p>}
         {selected ? <>
           <div className="job-origin"><Company offer={selected.offer}/><div><strong>{selected.offer.position}</strong><small>{selected.offer.company} · {selected.offer.city}</small></div></div>
           <div className="origin-links">{['offres','smart-cv'].map(path=><button type="button" className="outline-btn" key={path} onClick={()=>{
             setTarget(selected.offer);close();location.hash=path
           }}>{path==='offres'?'Voir l’offre':<><Sparkles size={16}/>Adapter mon CV</>}</button>)}</div>
-          <label>Date de candidature<input type="date" name="date" required defaultValue={selected.date}/></label>
-          <label>Statut<select name="stage" value={selected.stage} onChange={e=>edit({type:'job',job:{...selected,stage:Number(e.target.value)}})}>{stages.map((s,i)=><option key={s} value={i}>{s}</option>)}</select></label>
-          {selected.stage===3&&<label>Date et heure de l’entretien<input type="datetime-local" name="meeting" required defaultValue={selected.meeting}/></label>}
+          <label>Date de candidature *<input type="date" name="date" required defaultValue={selected.date}/></label>
+          <label>Statut *<select required name="stage" value={selected.stage} onChange={e=>edit({type:'job',job:{...selected,stage:Number(e.target.value)}})}>{stages.map((s,i)=><option key={s} value={i}>{s}</option>)}</select></label>
+          {selected.stage===3&&<label>Date et heure de l’entretien *<input type="datetime-local" name="meeting" required defaultValue={selected.meeting}/></label>}
           <label>Notes<textarea name="notes" rows={2} maxLength={1000} defaultValue={selected.notes}/></label>
           {selected.stage!==5?<><div className="fields"><label>Ajouter une action<input name="next" placeholder="Ex. Relancer" maxLength={100}/></label><label>Échéance<input name="due" type="date" defaultValue={today()}/></label></div>
             {pending.filter(t=>t.job===selected.id).map(t=><p key={t.id} className="linked"><ListChecks size={15}/>{t.title} · {pretty(t.due)}</p>)}</>:
             <p className="demo">Les actions liées seront masquées tant que la candidature restera terminée.</p>}
         </> : task ? <>
-          <label>Action<input name="title" required pattern=".*\S.*" maxLength={100} defaultValue={task.title}/></label>
-          <label>Candidature<select name="job" defaultValue={task.job}>{active.map(j=><option key={j.id} value={j.id}>{j.company} · {j.position}</option>)}</select></label>
-          <label>Échéance<input name="due" type="date" required defaultValue={task.due}/></label>
+          <label>Action *<input name="title" required pattern=".*\S.*" maxLength={100} defaultValue={task.title}/></label>
+          <label>Candidature *<select required name="job" defaultValue={task.job}>{active.map(j=><option key={j.id} value={j.id}>{j.company} · {j.position}</option>)}</select></label>
+          <label>Échéance *<input name="due" type="date" required defaultValue={task.due}/></label>
         </> : <p className="demo">Les candidatures et actions de cet onglet seront remplacées par les exemples de départ.</p>}
         <button className="primary"><Check size={18}/>{modal.type==='reset'?'Réinitialiser':'Enregistrer'}</button>
       </form>

@@ -1,0 +1,185 @@
+/* Les deux thèmes partagent les mêmes rôles de couleur. */
+:root{
+  color-scheme:light;
+  --page:#f7faff; --surface:#fff; --raised:#e8eff8; --tint:#e4efff;
+  --ink:#102342; --muted:#425571; --accent:#104fbf; --solid:#1259d3;
+  --line:#d7e2f0; --outline:#7385a1; --focus:#073ea9;
+  --good:#086348; --mint:#daf5eb; --warning:#93400b; --sand:#fff0d9;
+  --danger:#9e2244; --rose:#ffe7ed;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --page:#091322; --surface:#111f33; --raised:#213451; --tint:#172f51;
+  --ink:#f3f7ff; --muted:#bbcae0; --accent:#8dbfff; --solid:#1d60d2;
+  --line:#314660; --outline:#8199b9; --focus:#ffdc76;
+  --good:#8deac6; --mint:#123e36; --warning:#ffca87; --sand:#452f1d;
+  --danger:#ffb1c4; --rose:#472437;
+}
+:root{--rule:var(--line)}
+body{color:var(--ink)}
+.header-tools,.theme-switch,.profile-tools{display:flex;align-items:center}
+.header-tools,.profile-tools{gap:20px}
+.theme-switch{flex:none;justify-content:center;min-height:44px;min-width:44px;gap:9px;padding:8px;font-size:14px;font-weight:600;border-radius:12px;color:var(--ink)}
+.theme-switch i{display:flex;width:33px;padding:3px;border-radius:20px;background:var(--muted)}
+.theme-switch i:before{content:"";width:14px;height:14px;background:white;border-radius:50%}
+.theme-switch[aria-pressed=true] i{background:var(--accent)}
+.theme-switch[aria-pressed=true] i:before{background:var(--page);transform:translateX(13px)}
+.theme-switch:hover,.secondary:hover{background:var(--tint)}
+.candidate-link{border-color:var(--accent)}
+.primary{box-shadow:0 6px 16px -8px #0e4ebd80;font-weight:680}
+.primary:hover:not(:disabled){background:#0b4fbe}
+.shell header{border-bottom:1px solid var(--line)}
+.desk-photo{
+  width:93%;margin-inline-start:auto;aspect-ratio:1.23;border-radius:22px;
+  background:var(--raised) url('./bureau.jpg') 37% center/cover no-repeat;
+  box-shadow:inset 0 0 0 1px #0e223918;
+}
+[data-theme=dark] .desk-photo{background-color:#b1c2d8;background-blend-mode:multiply}
+.field-error{display:block;color:var(--danger);margin-top:5px;font-weight:600}
+[aria-invalid=true]{border:2px solid var(--danger)}
+.workspace .panel-title a,.workspace .mobile-tools a,.workspace .mobile-tools button,.rail-end a,.rail-end button,.example,.studio-back,.notice a{text-decoration:underline;text-underline-offset:.18em}
+.workspace .panel-title a{min-height:26px}
+.workspace .filterbar label span{font-size:13px;font-weight:600;color:var(--muted)}
+.workspace .filterbar input{flex:1}
+.workspace .filterbar label svg{flex:none}
+.workspace .filterbar label{flex-wrap:wrap}
+.workspace .filterbar label input{min-width:105px}
+.workspace .feedback-inline button:focus-visible{outline-offset:0}
+.workspace .panel .feedback-inline button:focus-visible{outline-color:#ffdc76}
+.workspace .panel .task-line input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.workspace .panel .filterbar input:focus-visible{outline:none}
+.workspace .day-progress i{min-height:6px}
+.workspace .sidepanels{grid-template-columns:minmax(0,1fr)}
+.workspace .offer-list button[aria-pressed=true] .monogram{background:var(--surface)}
+.workspace :is(.opps,.studio) button.primary:disabled{opacity:1;color:var(--muted);background:var(--raised);border:1px dashed var(--outline)}
+.workspace .totals a:focus-visible,.rail nav a:focus-visible{outline-offset:-3px}
+.workspace :is(.sections,.results,.op-buttons) a:focus-visible{outline-offset:-3px}
+@media(max-height:500px) and (max-width:1000px){
+  .workspace .rail nav{position:static}
+  .workspace .rail{flex-direction:column;align-items:flex-start;gap:12px}
+  .workspace .desk{padding-bottom:32px}
+  .workspace .feedback{bottom:8px}
+}
+.workspace .week time,.workspace .week .week-count{overflow-wrap:anywhere}
+:where(.workspace,.shell) button:disabled{opacity:1;color:var(--muted);background:var(--raised);box-shadow:none}
+@media(min-width:768px) and (max-width:1020px){
+  .desk-photo{aspect-ratio:.86}
+}
+.hero:not(.gate) h1{font-size:clamp(35px,3.55vw,52px);letter-spacing:-.043em;line-height:1.16}
+.shell .hero{column-gap:0}
+.shell .lead{text-wrap:pretty}
+.shell .eyebrow{letter-spacing:1.6px}
+.shell .benefits li{border-radius:16px;box-shadow:none}
+.workspace .rail nav a[aria-current] b{color:white}
+.workspace .rail nav a[aria-current]{font-weight:750}
+.workspace .rail nav a[aria-current] span{text-decoration:underline;text-underline-offset:4px}
+.week{float:right;width:48%;max-width:455px;margin-left:12px}
+.week .week-title{margin:0;color:var(--ink);font-size:14px;letter-spacing:-.1px;font-weight:650;margin-bottom:10px}
+.week ol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;list-style:none}
+.week li{display:grid;text-align:center;padding:7px 0;border-radius:11px;background:var(--surface);font-size:13px}
+.week time{display:grid;gap:3px}
+.week time span{text-transform:capitalize}
+.week b{color:var(--ink);font:800 17px/1.35 var(--heading)}
+.week-count{font-size:13px;font-weight:700;color:var(--accent);padding-top:2px}
+.week li[aria-current]{background:var(--solid);outline:2px solid var(--accent);outline-offset:2px}
+.week li[aria-current] :is(b,time,.week-count){color:white}
+.workspace .welcome p{max-width:none}
+.workspace .intro.welcome{display:flow-root}
+.workspace .job-line,.workspace .task-line{overflow-wrap:anywhere}
+.cv-text{padding:15px 19px;border-bottom:1px solid var(--line);max-width:none}
+.cv-text summary{color:var(--accent);font-weight:650}
+.cv-text div{margin-top:12px;overflow-wrap:anywhere}
+.cv-text p{white-space:pre-line;line-height:1.6}
+.cv-text summary::before,.missions summary::before{content:'+';font-size:18px}
+:is(.cv-text,.missions)[open] summary::before{content:'−'}
+.form-note{font-size:14px;font-weight:450;color:var(--muted);margin-top:8px}
+:is(input,select,textarea)::placeholder{color:var(--muted);opacity:1}
+:where(input,textarea,select){color:var(--ink)}
+:where(input[type=checkbox]){accent-color:var(--solid)}
+.workspace .offer-list button[aria-pressed=true]{border-inline-start-width:5px}
+.workspace :is(.tabs,.designs,.mobile-preview) button[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+.workspace .offer-list,.workspace .offer-list button,.workspace .opps,.workspace .filterbar select{min-width:0;max-width:100%}
+.workspace .mini{color:var(--muted)}
+.workspace .primary,.workspace .outline-btn,.tabs button{white-space:normal;overflow-wrap:anywhere}
+.workspace .tabs,.header-tools,.profile-tools{flex-wrap:wrap}
+.workspace .task-line input:checked{border-color:var(--accent)}
+.workspace .task-line input{border:2px solid var(--outline)}
+.workspace .filterbar label:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:fixed;left:12px;top:10px;z-index:40;color:var(--ink);background:var(--surface);border-radius:8px;padding:12px 18px;font-weight:700;transform:translateY(-160%)}
+.skip:focus{transform:none}
+html{scroll-padding-block:16px}
+:focus-visible, .workspace :focus-visible,.shell :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#contenu:focus,h1[tabindex="-1"]:focus,.shell dialog h2:focus,.done:focus{outline:none}
+.workspace :is(.panel,.offer-list,.paper-view) :focus-visible{outline-offset:-3px}
+.workspace .panel :is(.primary,.outline-btn,input,textarea,select):focus-visible,.workspace .paper-view :focus-visible{outline-offset:2px}
+.workspace .filterbar input:focus-visible{outline:none}
+.workspace .feedback button:focus-visible{outline-color:#ffdc76}
+.workspace .feedback>div{border:1px solid #8199b9}
+.workspace .feedback-inline{position:static;padding:0}
+.workspace .feedback-inline>div{flex-wrap:wrap;width:100%;margin:0 12px 12px;gap:4px;padding:7px 10px}
+.workspace .feedback-inline button:first-of-type{margin-left:auto;text-decoration:underline}
+@media(max-width:1000px){
+  .hero:not(.gate) h1{font-size:clamp(30px,4.2vw,40px)}
+  .workspace .theme-switch span,.workspace .theme-switch i{display:none}
+  .workspace .desk-top{top:12px}
+  .profile-tools{gap:12px}
+}
+@media(max-width:800px){
+  .workspace .intro.welcome{display:flex;align-items:start;gap:12px}
+  .workspace .welcome p{margin:5px 0 0}
+  .week{order:3;float:none;width:100%;margin:7px 0 0;max-width:none}
+  .week .week-title{font-size:13px}
+  .week ol{gap:5px}
+  .week li{padding:5px 0;font-size:12px}
+  .week time{gap:0}
+  .week b{font-size:15px}
+  .week-count{padding:0;font-size:12px}
+  .workspace .theme-switch{border:1px solid var(--outline);border-radius:50%}
+  .workspace .rail nav a{white-space:normal;overflow-wrap:anywhere}
+  .workspace .intro.welcome{padding-bottom:18px}
+  .workspace .totals a{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:767px){
+  .theme-switch span,.theme-switch i{display:none}
+  .header-tools{gap:8px}
+  .desk-photo{width:100%;aspect-ratio:1.62;margin:28px auto 0;border-radius:16px}
+  .hero:not(.gate) h1{font-size:clamp(29px,7.8vw,44px)}
+  .shell .brand{font-size:20px;gap:7px}
+  .shell .brand img{width:30px}
+  .shell header{min-height:74px;height:auto;gap:6px;flex-wrap:wrap;padding-block:10px}
+  .workspace .filterbar select{width:100%}
+}
+@media(max-width:520px){
+  .shell{width:92%}
+  .header-tools,.profile-tools{gap:4px}
+  .candidate-link{min-height:44px;font-size:13px;padding:8px}
+  .candidate-link svg{display:none}
+  .profile>span{display:none}
+  .workspace .desk-top{right:4%}
+  .profile-tools{gap:12px}
+  .workspace .intro.welcome{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 6px}
+  .week{grid-column:1/-1}
+  .workspace .welcome .primary{padding:10px;font-size:12px;gap:5px}
+  .workspace .welcome h1{font-size:19px}
+  .workspace .welcome p{max-width:none}
+  .workspace .panel-title{flex-wrap:wrap}
+}
+@media(max-width:400px){
+  .shell .brand{font-size:18px;gap:5px}
+  .shell .brand img{width:26px}
+  .candidate-link{font-size:12px;padding:7px}
+  .header-tools{gap:0}
+  .workspace .intro.welcome{grid-template-columns:minmax(0,1fr)}
+  .workspace .welcome .primary{padding-inline:15px}
+  .workspace .tabs{padding-inline:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .desk-photo{animation:arrive .4s var(--ease)}
+  .theme-switch i:before{transition:transform .18s ease}
+}
+@media(forced-colors:active){
+  .task-line input{appearance:auto}
+  .rail a[aria-current],button[aria-pressed=true],.week li[aria-current]{outline:2px solid Highlight;outline-offset:-3px}
+  .theme-switch i{border:1px solid ButtonText}
+  .theme-switch i:before{background:ButtonText!important}
+}

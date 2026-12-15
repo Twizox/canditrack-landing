@@ -11,6 +11,7 @@ const style = source.match(/<link [^>]+href="\/canditrack-landing\/([^"]+\.css)"
 if (!script || !style) throw Error('Ressources Vite introuvables')
 const css = file(style[1]).toString().replace(/\/canditrack-landing\/(assets\/[\w.-]+\.woff2)/g,
   (_,path)=>data(path,'font/woff2'))
+  .replace(/\/canditrack-landing\/(assets\/[\w.-]+\.jpg)/g,(_,path)=>data(path,'image/jpeg'))
 const js = file(script[1]).toString().replaceAll('</script','<\\/script')
 let initial = ''
 if (process.env.VITE_RELEASE !== 'yes') {

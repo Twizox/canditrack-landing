@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f5fc" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Appliquer la préférence avant le premier affichage, y compris hors ligne.
+      (() => {
+        let theme
+        try { theme = localStorage.getItem('ct:theme') } catch {}
+        document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+          ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      })()
+    </script>
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex,nofollow" />
     <link rel="icon" type="image/svg+xml" href="./src/mark.svg" />

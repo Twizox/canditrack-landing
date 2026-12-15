@@ -6,12 +6,52 @@
 
 **De l’offre d’alternance au CV personnalisé, puis au suivi des relances.**
 
-[Télécharger la démo privée](https://github.com/Vinc3e/canditrack-landing/actions/workflows/build.yml) · [Guide rapide](#essayer-avec-un-cv-fictif) · [Modèles de CV](#trois-présentations-pdf)
+[Tester la version bleue](#essayer-la-version-bleue) · [Accessibilité](#accessibilité) · [Guide rapide](#essayer-avec-un-cv-fictif) · [Modèles de CV](#trois-présentations-pdf)
 
 </div>
 
-> **Accès réservé à l’équipe**
-> Connectez-vous à GitHub avec un compte qui a accès au dépôt. Dans [Compilation privée](https://github.com/Vinc3e/canditrack-landing/actions/workflows/build.yml), ouvrez la dernière exécution réussie de la branche `main`. Sous **Artifacts**, téléchargez **CandiTrack-demo**, décompressez l’archive et ouvrez **CandiTrack.html** dans votre navigateur. GitHub Pages est désactivé.
+> **Version bleue · thèmes clair et sombre**
+>
+> La [démo sur GitHub Pages](https://vinc3e.github.io/canditrack-landing/) est publiée manuellement et peut donc différer de `main`. Les inscriptions sont simulées, sans transmission des réponses.
+
+| [Thème clair](docs/clair.png) | [Thème sombre](docs/sombre.png) |
+| :---: | :---: |
+| [![Page d’accueil bleue sur fond clair](docs/clair.png)](docs/clair.png) | [![Même accueil en bleu nuit](docs/sombre.png)](docs/sombre.png) |
+
+## Essayer la version bleue
+
+Dans les [compilations GitHub](https://github.com/Vinc3e/canditrack-landing/actions/workflows/build.yml), ouvrez la dernière exécution réussie sur `main` déclenchée par un envoi de code. Téléchargez `CandiTrack-demo`, décompressez l’archive et ouvrez **CandiTrack.html**.
+
+Pour compiler la démo vous-même, utilisez une copie du dépôt avec Node.js 24 et npm.
+
+```sh
+git switch main
+git pull --ff-only
+npm ci
+npm run build
+```
+
+Ouvrez **dist/index.html** dans votre navigateur. Vous pouvez aussi copier ce fichier seul pour une démonstration hors ligne. L’image, les polices et le programme sont inclus.
+
+Le premier affichage reprend le thème de l’appareil. Le bouton **Mode sombre** se trouve en haut de l’accueil et de l’espace candidat. Sur mobile, il prend la forme d’une lune ou d’un soleil. Le choix est enregistré dans ce navigateur sous la clé `ct:theme` si le stockage est autorisé.
+
+## Accessibilité
+
+La conception s’appuie sur les [critères et tests du RGAA 4.1.2](https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/). Pour vérifier les parcours, utilisez les données fictives de la démo.
+
+- Dès l’accueil, appuyez sur **Tabulation** puis **Entrée** pour aller au contenu. Le bouton de thème s’utilise avec **Espace** ou **Entrée**. **Échap** referme une boîte de dialogue et rend le focus à la commande d’origine.
+- Dans la liste d’attente, laissez des champs obligatoires vides. Les erreurs sont affichées près des champs et le focus revient à la première réponse attendue.
+- Dans l’espace candidat, cochez une action et utilisez **Annuler**. Dans Smart CV, ouvrez **Lire le CV en texte** pour parcourir les rubriques sans dépendre de l’aperçu graphique.
+- Vérifiez les deux thèmes à largeur réduite et avec l’option de réduction des animations de votre appareil.
+
+Les contrôles automatisés et les essais clavier ne remplacent pas un audit complet du RGAA. La compatibilité avec les lecteurs d’écran et le balisage des PDF exportés restent à vérifier.
+
+<details>
+<summary><strong>Photo et licence</strong></summary>
+
+La [photo du bureau](https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1440&fit=max&fm=jpg&q=84) provient d’Unsplash et relève de la [licence Unsplash](https://unsplash.com/license). Elle est décorative et intégrée localement.
+
+</details>
 
 ![Accueil de Camille avec les actions du jour, les candidatures en cours et le prochain entretien](docs/espace.png)
 
@@ -28,7 +68,7 @@ Sur ordinateur, le menu reste à gauche. Sur mobile, six raccourcis restent acce
 | **Actions** | Cocher une tâche ou utiliser **Annuler** juste après. Pour la rouvrir plus tard, décochez-la dans **Terminées**. |
 | **Agenda** | Consulter les entretiens à venir et retrouver les rendez-vous passés. |
 
-Les animations de l’avion, des panneaux et des compteurs suivent la préférence de réduction des mouvements de l’appareil.
+Le calendrier du tableau de bord indique le nombre d’actions à faire sur chacun des sept prochains jours. La liste détaille les échéances et signale les retards par écrit.
 
 <details>
 <summary><strong>Voir la recherche d’offres</strong></summary>
@@ -100,13 +140,14 @@ Le fichier autonome peut être ouvert par double-clic. La démo fonctionne sans 
 
 ### Repères dans le code
 
-- [Flight.tsx](src/Flight.tsx) dessine l’avion et le paysage. [interface.css](src/interface.css) gère les animations, la barre de navigation mobile et les adaptations aux petits écrans.
+- [Appearance.tsx](src/Appearance.tsx) gère le sélecteur de thème, le lien d’évitement et l’ordre des panneaux sur mobile.
+- [theme.css](src/theme.css) définit les couleurs, la photo et les styles de focus. [interface.css](src/interface.css) contient les animations et la navigation mobile.
 - [Workspace.tsx](src/Workspace.tsx) gère les candidatures, actions et entretiens.
 - [Opportunities.tsx](src/Opportunities.tsx) relie les offres au parcours Smart CV.
 - [localModel.ts](src/localModel.ts) contient les exemples d’apprentissage, le classement et la rédaction.
 - [CvStudio.tsx](src/CvStudio.tsx) et [resumePDF.ts](src/resumePDF.ts) pilotent l’édition et les trois modèles A4.
 - [build.yml](.github/workflows/build.yml) lance les tests et joint le fichier HTML autonome à chaque compilation réussie sur `main`. Aucun site public n’est déployé automatiquement.
-- [demo.yml](.github/workflows/demo.yml) publie la démonstration sans collecte sur GitHub Pages, seulement s’il est lancé à la main et si Pages est activé. Le supprimer si la démo doit rester réservée à l’équipe.
+- [demo.yml](.github/workflows/demo.yml) déploie uniquement la démo compilée depuis `main` sur déclenchement manuel. Dans **Settings → Pages**, conserver **GitHub Actions** comme source. Servir la racine du dépôt afficherait le fichier TypeScript non compilé.
 - [scripts/standalone.mjs](scripts/standalone.mjs) pré-rend le premier écran dans le HTML (la question de qualification pour la campagne) et place le JavaScript en fin de page : rien ne s’affiche avant la vraie page, sans décalage au chargement.
 - [vite.config.ts](vite.config.ts) embarque PDF.js compressé (`?deflate`, 1,7 Mo → 0,5 Mo). [cvFiles.ts](src/cvFiles.ts) ne le décompresse qu’au premier usage et partage un seul worker entre la lecture des CV et l’aperçu.
 - [fonts.css](src/fonts.css) ne charge que le jeu latin des polices, suffisant pour le français.
@@ -114,7 +155,7 @@ Le fichier autonome peut être ouvert par double-clic. La démo fonctionne sans 
 
 ## Campagne de test de la promesse
 
-> Le dépôt est privé. Les étapes ci-dessous concernent une éventuelle campagne ultérieure. La collecte est fermée dans la démo.
+> Cette procédure concerne uniquement une éventuelle campagne ultérieure. La collecte est fermée dans la démo.
 
 La page de campagne conserve la qualification avant exposition à la promesse, un seul appel à l’action et les trois questions de la fiche de gel. Le profil de démonstration n’y est pas accessible. Le suffixe `#equipe` permet un essai sans mesure.
 
@@ -131,7 +172,7 @@ Ajouter `?utm_source=linkedin`, `discord`, `groupes`, `ecoles` ou `recommandatio
 
 ## API et données privées
 
-Si GitHub Pages est réactivé, il hébergera seulement les fichiers statiques de `dist`. Héberger séparément `server/` avec `src/protocol.json` et `src/validation.json` sur un serveur Node 24 disposant d’un volume persistant privé. Définir `CT_DATA_DIR` sur un chemin absolu hors du dépôt et de toute racine web, accessible au seul compte du service. Lancer `npm run api` depuis la racine du projet. L’écoute se fait sur 127.0.0.1, port 8787 par défaut. Placer un proxy HTTPS devant les routes POST et OPTIONS `/visit` et `/signup`, limiter les requêtes et désactiver les journaux contenant des données personnelles. Avant tout lancement, définir `CT_ORIGIN` sur l’origine HTTPS du site retenu, sans chemin ni barre finale (par défaut `https://vinc3e.github.io`). Aucun accès HTTP de lecture aux réponses.
+Pour une campagne, GitHub Pages hébergera seulement les fichiers statiques de `dist`. Héberger séparément `server/` avec `src/protocol.json` et `src/validation.json` sur un serveur Node 24 disposant d’un volume persistant privé. Définir `CT_DATA_DIR` sur un chemin absolu hors du dépôt et de toute racine web, accessible au seul compte du service. Lancer `npm run api` depuis la racine du projet. L’écoute se fait sur 127.0.0.1, port 8787 par défaut. Placer un proxy HTTPS devant les routes POST et OPTIONS `/visit` et `/signup`, limiter les requêtes et désactiver les journaux contenant des données personnelles. Avant tout lancement, définir `CT_ORIGIN` sur l’origine HTTPS du site retenu, sans chemin ni barre finale (par défaut `https://vinc3e.github.io`). Aucun accès HTTP de lecture aux réponses.
 
 Seul l’opérateur autorisé exécute `npm run report` avec le même dossier privé. Il obtient les volumes par canal et le taux global des inscrits qualifiés sur les visiteurs qualifiés. Le résultat reste provisoire avant clôture. Après clôture, la décision exige au moins 100 visiteurs qualifiés et `CT_COUNT_VERIFIED=yes` après vérification du comptage. GO dès 15 %, PIVOT à partir de 5 % et en dessous de 15 %, KILL en dessous de 5 %. Organiser les demandes de suppression et la purge du volume et des sauvegardes à l’échéance validée. Ne jamais déposer de réponses, d’export, de justificatif signé ou de secret dans GitHub.
 

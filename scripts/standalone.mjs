@@ -11,6 +11,7 @@ const style = source.match(/<link [^>]+href="\/canditrack-landing\/([^"]+\.css)"
 if (!script || !style) throw Error('Ressources Vite introuvables')
 const css = file(style[1]).toString().replace(/\/canditrack-landing\/(assets\/[\w.-]+\.woff2)/g,
   (_,path)=>data(path,'font/woff2'))
+  .replace(/\/canditrack-landing\/(assets\/[\w.-]+\.jpg)/g,(_,path)=>data(path,'image/jpeg'))
 const js = file(script[1]).toString().replaceAll('</script','<\\/script')
 const release = process.env.VITE_RELEASE === 'yes'
 // Le premier écran est pré-rendu dans le HTML, pour la démo comme pour la campagne : il s’affiche avant

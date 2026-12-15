@@ -76,7 +76,7 @@ export function CvStudio({source,offer,back,track}:Props){
   return <div className="studio">
     <div className="studio-header">
       <div><button className="studio-back" onClick={back}><ArrowLeft size={16}/> CV de départ</button>
-        <h1>Smart CV</h1><p>{offer.position} · {offer.company}</p></div>
+        <h1 tabIndex={-1}>Smart CV</h1><p>{offer.position} · {offer.company}</p></div>
       <span className="engine"><ShieldCheck size={17}/> Analyse locale</span>
     </div>
     <div className="mobile-preview" role="group" aria-label="Affichage du CV">
@@ -106,7 +106,7 @@ export function CvStudio({source,offer,back,track}:Props){
             </>}
           </details>)}
         </div>
-        <button className="outline-btn show-preview" onClick={()=>{edit(false);window.scrollTo(0,0)}}>Voir le résultat <ChevronRight size={16}/></button>
+        <button className="outline-btn show-preview" onClick={()=>{edit(false);window.scrollTo(0,0);requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.mobile-preview button')?.focus())}}>Voir le résultat <ChevronRight size={16}/></button>
         {track}
       </section>
       <section className="paper-view">
@@ -114,14 +114,18 @@ export function CvStudio({source,offer,back,track}:Props){
           {(Object.keys(designs) as Layout[]).map(d=><button key={d} aria-pressed={layout===d} onClick={()=>{design(d);show(1)}}><span style={{background:designs[d].accent}}/>{designs[d].name}</button>)}
         </div>
         <div className="sheet-wrap">
-          <div className="sheet" ref={container} hidden={error}/>
-          {error?<p role="alert">Impossible d’afficher l’aperçu sur ce navigateur. Le téléchargement PDF reste disponible.</p>:(loading||printed!==cv)&&<span className="rendering">Mise à jour…</span>}
+          <div className="sheet" ref={container} hidden={error} aria-hidden="true"/>
+          {error?<p role="alert">Impossible d’afficher l’aperçu sur ce navigateur. Le téléchargement PDF reste disponible.</p>:(loading||printed!==cv)&&<span role="status" className="rendering">Mise à jour…</span>}
           {pages>1&&<div className="pager">
             <button disabled={current===1} onClick={()=>show(current-1)} aria-label="Précédente"><ChevronLeft size={18}/></button>
             {current} / {pages}
             <button disabled={current===pages} onClick={()=>show(current+1)} aria-label="Suivante"><ChevronRight size={18}/></button>
           </div>}
         </div>
+        <details className="cv-text">
+          <summary>Lire le CV en texte</summary>
+          {fields.map(([id,label])=>cv[id].trim()&&<div key={id}><strong>{label}</strong><p>{cv[id]}</p></div>)}
+        </details>
         <div className="export-bar">
           <label><input type="checkbox" checked={confirmed} onChange={e=>confirm(e.target.checked)}/>J’ai vérifié le contenu et mes compétences.</label>
           <button className="primary" onClick={save} disabled={!confirmed||!cv.name.trim()||!cv.title.trim()}><Download size={17}/>Télécharger le PDF</button>

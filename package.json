@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build && node scripts/standalone.mjs",
+    "build:web": "tsc --noEmit && node scripts/build-web.mjs",
     "preview": "vite preview",
     "api": "node server/api.mjs",
     "report": "node server/report.mjs",

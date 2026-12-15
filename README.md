@@ -107,6 +107,9 @@ Le fichier autonome peut être ouvert par double-clic. La démo fonctionne sans 
 - [CvStudio.tsx](src/CvStudio.tsx) et [resumePDF.ts](src/resumePDF.ts) pilotent l’édition et les trois modèles A4.
 - [build.yml](.github/workflows/build.yml) lance les tests et joint le fichier HTML autonome à chaque compilation réussie sur `main`. Aucun site public n’est déployé automatiquement.
 - [demo.yml](.github/workflows/demo.yml) publie la démonstration sans collecte sur GitHub Pages, seulement s’il est lancé à la main et si Pages est activé. Le supprimer si la démo doit rester réservée à l’équipe.
+- [scripts/standalone.mjs](scripts/standalone.mjs) pré-rend le premier écran dans le HTML (la question de qualification pour la campagne) et place le JavaScript en fin de page : rien ne s’affiche avant la vraie page, sans décalage au chargement.
+- [vite.config.ts](vite.config.ts) embarque PDF.js compressé (`?deflate`, 1,7 Mo → 0,5 Mo). [cvFiles.ts](src/cvFiles.ts) ne le décompresse qu’au premier usage et partage un seul worker entre la lecture des CV et l’aperçu.
+- [fonts.css](src/fonts.css) ne charge que le jeu latin des polices, suffisant pour le français.
 - Le build de campagne (`VITE_RELEASE=yes`) remplace l’espace candidat par [WorkspaceOff.tsx](src/WorkspaceOff.tsx) : la page publique ne charge ni Smart CV ni la génération PDF.
 
 ## Campagne de test de la promesse

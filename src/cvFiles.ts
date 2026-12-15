@@ -1,37 +1,49 @@
-import { unzipSync, strFromU8 } from 'fflate'
+import { inflateSync, strFromU8, unzipSync } from 'fflate'
 import type { jsPDF } from 'jspdf'
-import reader from 'pdfjs-dist/build/pdf.min.mjs?raw'
-import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?raw'
+import reader from 'pdfjs-dist/build/pdf.min.mjs?deflate'
+import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?deflate'
 
-const moduleURL = (content:string)=>URL.createObjectURL(new Blob([content],{type:'text/javascript'}))
-async function readPDF(bytes:Uint8Array){
-  const address=moduleURL(reader)
-  const workerURL=moduleURL(worker)
-  try {
-    const pdf = await import(/* @vite-ignore */ address) as typeof import('pdfjs-dist')
-    pdf.GlobalWorkerOptions.workerSrc=workerURL
-    const loading=pdf.getDocument({data:bytes, isEvalSupported:false, useSystemFonts:true, disableFontFace:true} as Parameters<typeof pdf.getDocument>[0])
+type Library = typeof import('pdfjs-dist')
+type PDF = {lib:Library, worker:InstanceType<Library['PDFWorker']>}
+// PDF.js est embarqué compressé (environ 1,7 Mo → 0,5 Mo). Il n’est décompressé qu’au premier usage,
+// puis la bibliothèque et son worker sont partagés par la lecture des CV et par l’aperçu.
+const unpack = (data:string)=>URL.createObjectURL(new Blob([inflateSync(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))],{type:'text/javascript'}))
+let loaded:Promise<PDF>|undefined
+export function loadPDF(){
+  loaded??=(async()=>{
+    const address=unpack(reader)
     try {
-      const doc=await loading.promise
-      if(doc.numPages>15) throw Error('Limitez le document à 15 pages.')
-      const lines:string[]=[]
-      for(let i=1;i<=doc.numPages;i++){
-        const page=await doc.getPage(i)
-        const content=await page.getTextContent()
-        let y:number|undefined
-        let line=''
-        for(const item of content.items){
-          if(!('str' in item)) continue
-          if(y!==undefined && Math.abs(y-item.transform[5])>4 && line){lines.push(line.trim()); line=''}
-          line+=item.str+' '
-          y=item.transform[5]
-          if(item.hasEOL){lines.push(line.trim());line=''}
-        }
-        if(line.trim()) lines.push(line.trim())
+      const lib=await import(/* @vite-ignore */ address) as Library
+      lib.GlobalWorkerOptions.workerSrc=unpack(worker)
+      return {lib, worker:new lib.PDFWorker()}
+    } finally {URL.revokeObjectURL(address)}
+  })()
+  loaded.catch(()=>{loaded=undefined})
+  return loaded
+}
+async function readPDF(bytes:Uint8Array){
+  const {lib,worker}=await loadPDF()
+  const loading=lib.getDocument({data:bytes, worker, isEvalSupported:false, useSystemFonts:true, disableFontFace:true} as Parameters<Library['getDocument']>[0])
+  try {
+    const doc=await loading.promise
+    if(doc.numPages>15) throw Error('Limitez le document à 15 pages.')
+    const lines:string[]=[]
+    for(let i=1;i<=doc.numPages;i++){
+      const page=await doc.getPage(i)
+      const content=await page.getTextContent()
+      let y:number|undefined
+      let line=''
+      for(const item of content.items){
+        if(!('str' in item)) continue
+        if(y!==undefined && Math.abs(y-item.transform[5])>4 && line){lines.push(line.trim()); line=''}
+        line+=item.str+' '
+        y=item.transform[5]
+        if(item.hasEOL){lines.push(line.trim());line=''}
       }
-      return lines.join('\n')
-    } finally {await loading.destroy()}
-  } finally {URL.revokeObjectURL(address);URL.revokeObjectURL(workerURL)}
+      if(line.trim()) lines.push(line.trim())
+    }
+    return lines.join('\n')
+  } finally {await loading.destroy()}
 }
 export async function readDocument(file:File){
   if(file.size>8*1024*1024) throw Error('Choisissez un fichier de moins de 8 Mo.')
@@ -51,18 +63,9 @@ export async function readDocument(file:File){
   return text.trim()
 }
 
-let renderer:Promise<typeof import('pdfjs-dist')>|undefined
 export async function renderPreview(doc:jsPDF,canvas:HTMLCanvasElement,num:number){
-  renderer??=(async()=>{
-    const url=moduleURL(reader)
-    try{
-      const library=await import(/* @vite-ignore */ url) as typeof import('pdfjs-dist')
-      library.GlobalWorkerOptions.workerSrc=moduleURL(worker)
-      return library
-    }finally{URL.revokeObjectURL(url)}
-  })()
-  const pdf=await renderer
-  const loading=pdf.getDocument({data:new Uint8Array(doc.output('arraybuffer')),useSystemFonts:true,disableFontFace:false})
+  const {lib,worker}=await loadPDF()
+  const loading=lib.getDocument({data:new Uint8Array(doc.output('arraybuffer')),worker,useSystemFonts:true,disableFontFace:false})
   try{
     const file=await loading.promise
     const page=await file.getPage(num)

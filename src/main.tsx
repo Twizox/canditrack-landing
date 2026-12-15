@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, ArrowUpRight, BellRing, Check, CircleCheck, FolderOpen, LockKeyhole, Quote, Sparkles, UserRound, X } from 'lucide-react'
-import '@fontsource-variable/plus-jakarta-sans'
-import '@fontsource-variable/inter'
+import './fonts.css'
 import './styles.css'
 import mark from './mark.svg'
 import Flight from './Flight'
@@ -140,7 +139,7 @@ function Landing(){
   }
   return <div className="shell">
     <header className="flex items-center justify-between">
-      <div className="brand flex items-center"><img src={mark} alt=""/>CandiTrack</div>
+      <div className="brand flex items-center"><img src={mark} alt="" width={41} height={41}/>CandiTrack</div>
       {import.meta.env.VITE_RELEASE !== 'yes' && !localTest && shortcut ?
         <a href="#espace" className="candidate-link"><UserRound size={17}/> Espace candidat</a> :
         <span className="state flex items-center gap-2"><i/> {live?'En conception':'Démonstration'}</span>}

@@ -10,7 +10,19 @@
     <title>CandiTrack · Projet étudiant</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <section style="max-width:38rem;margin:14vh auto;padding:2rem;color:#251649;font:18px/1.6 system-ui">
+        <h1 style="color:#6940d3">CandiTrack</h1>
+        <p>Cette version de CandiTrack est en préparation. Les inscriptions sont fermées.</p>
+        <a id="local-preview" hidden href="./dist/index.html">Ouvrir la démonstration locale</a>
+      </section>
+    </div>
+    <script id="local-open">
+      if (location.protocol === 'file:') {
+        document.getElementById('local-preview').hidden = false
+        location.replace('./dist/index.html' + location.hash)
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

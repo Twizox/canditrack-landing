@@ -4,7 +4,7 @@ Page de test B2C pour les étudiants en recherche d’alternance. React, TypeScr
 
 ## Aperçu sans collecte
 
-Avec Node 24, exécuter `npm ci`, puis `npm run dev`. Ouvrir le chemin `/canditrack-landing/` sur le serveur indiqué. Pour la version compilée, utiliser `npm run build` puis `npm run preview`. Le parcours commence par la qualification. Le suffixe `#apercu` permet de voir immédiatement la création graphique. Le suffixe `#equipe` permet de faire le parcours entier sans mesure, même sur la version de campagne.
+Avec Node 24, exécuter `npm ci`, puis `npm run dev`. Ouvrir le chemin `/canditrack-landing/` sur le serveur indiqué. Après `npm run build`, le fichier autonome `dist/index.html` s’ouvre par double-clic. La démonstration montre directement la page, avec la première question à l’ouverture du formulaire. Le suffixe `#equipe` permet de faire le parcours entier sans mesure, même sur la version de campagne. La campagne et le parcours équipe commencent par la qualification avant toute exposition à la promesse.
 
 La page regroupe le titre, le sous-titre, les trois bénéfices, la preuve, un seul appel à l’action, le formulaire et les mentions. Le témoignage est réservé à la version validée. La date de signature et les mentions ne sont pas établies dans le document de travail. Aucune inscription dans l’aperçu ordinaire.
 

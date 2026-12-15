@@ -10,12 +10,13 @@ import protocol from './protocol.json'
 import config from './validation.json'
 
 const [first, ...others] = protocol.questions
-const campaign = new URLSearchParams(location.search).get('utm_source') ?? 'direct'
+const address = import.meta.env.SSR ? new URL('http://localhost/') : location
+const campaign = new URLSearchParams(address.search).get('utm_source') ?? 'direct'
 const source = protocol.sources.includes(campaign) ? campaign : 'direct'
-const localTest = import.meta.env.DEV && import.meta.env.VITE_LOCAL_TEST === 'yes' && location.hostname === '127.0.0.1'
-const live = import.meta.env.VITE_RELEASE === 'yes' && !['#equipe','#apercu'].includes(location.hash)
+const localTest = !import.meta.env.SSR && import.meta.env.DEV && import.meta.env.VITE_LOCAL_TEST === 'yes' && address.hostname === '127.0.0.1'
+const live = import.meta.env.VITE_RELEASE === 'yes' && !['#equipe','#apercu'].includes(address.hash)
 const collecting = live || localTest
-const shortcut = !live && location.hash === '#apercu'
+const shortcut = !collecting && address.hash !== '#equipe'
 const key = 'ct:visit:'+config.start
 function previousVisit(){
   if(collecting) try {
@@ -90,7 +91,7 @@ function Signup({id, answer, close}: {id:string,answer:string,close:()=>void}) {
   </>
 }
 
-function App(){
+export function App(){
   const [previous] = useState(previousVisit)
   const [seen,show] = useState(shortcut || !!previous.answer)
   const [answer, choose] = useState(previous.answer)
@@ -118,14 +119,13 @@ function App(){
     } catch {fail(true)} finally { wait(false) }
   }
   function join(){
-    if(!answer){show(false);return}
     open(true)
     dialog.current?.showModal()
   }
   return <div className="shell">
     <header className="flex items-center justify-between">
       <div className="brand flex items-center"><img src={mark} alt=""/>CandiTrack</div>
-      <span className="state flex items-center gap-2"><i/> {live?'En conception':'Aperçu privé'}</span>
+      <span className="state flex items-center gap-2"><i/> {live?'En conception':'Démonstration'}</span>
     </header>
     <main>
       <div className={'hero '+(seen?'':'gate')}>
@@ -153,16 +153,24 @@ function App(){
             <div><h2>{name}</h2><p>{text}</p></div>
           </li>)}
         </ul>
-        <aside className="evidence"><Quote size={22}/>
-          {live ? <blockquote>« {config.quote} » <cite>— {config.attribution}</cite></blockquote> :
-            <span>Entretien V03 · Citation en attente de vérification</span>}
-        </aside>
+        {live && config.verbatimApproved && config.quote.trim() && config.attribution.trim() && (
+          <aside className="evidence"><Quote size={22} aria-hidden="true"/>
+            <blockquote>« {config.quote} » <cite>— {config.attribution}</cite></blockquote>
+          </aside>
+        )}
       </>}
     </main>
     <footer><span>CandiTrack · Projet étudiant en cours de conception</span><Privacy/></footer>
     <dialog aria-label="Inscription à la liste d’attente" ref={dialog} onClose={()=>open(false)}>
-      {opened && <Signup id={visitor.current} answer={answer} close={()=>dialog.current?.close()}/>}
+      {opened && (answer ? <Signup id={visitor.current} answer={answer} close={()=>dialog.current?.close()}/> :
+        <div>
+          <button className="close" type="button" aria-label="Fermer" onClick={()=>dialog.current?.close()}><X size={21}/></button>
+          <h2>{first.title}</h2>
+          <div className="flex gap-3 choices">{first.answers.map(value=>
+            <button type="button" key={value} className={value==='Oui'?'primary':'secondary'} onClick={()=>choose(value)}>{value}</button>
+          )}</div>
+        </div>)}
     </dialog>
   </div>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+if (!import.meta.env.SSR) createRoot(document.getElementById('root')!).render(<App/>)

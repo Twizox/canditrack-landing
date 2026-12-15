@@ -2,15 +2,20 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, ChevronRight, LayoutDashboard, LogOut, Pencil, Plus, Search, X, Clock3, ListChecks, RotateCcw, Send, Video } from 'lucide-react'
 import mark from './mark.svg'
 import './workspace.css'
+import { SearchCheck, Sparkles } from 'lucide-react'
+import { Opportunities } from './Opportunities'
+import { examples as catalog, type Offer } from './offers'
 
 export const routes = [
   { path:'#espace', name:'Vue d’ensemble', icon:LayoutDashboard },
+  { path:'#offres', name:'Offres', icon:SearchCheck },
+  { path:'#smart-cv', name:'Smart CV', icon:Sparkles },
   { path:'#candidatures', name:'Candidatures', icon:BriefcaseBusiness },
   { path:'#actions', name:'Actions', icon:ListChecks },
   { path:'#entretiens', name:'Entretiens', icon:CalendarDays },
 ]
 const stages = ['À préparer','Envoyée','Relancée','Entretien','Offre reçue','Terminée'] as const
-type Job = {id:string, company:string, position:string, city:string, stage:number, date:string, meeting:string, notes:string}
+type Job = {id:string, company:string, position:string, city:string, stage:number, date:string, meeting:string, notes:string, offer?:Offer}
 type Task = {id:string, job:string, title:string, due:string, done:boolean}
 type Data = {jobs:Job[],tasks:Task[]}
 type Modal = {type:'job',job:Job}|{type:'task',task:Task}|{type:'reset'}
@@ -67,6 +72,16 @@ export function Workspace({route}:{route:string}){
   const [query,search] = useState('')
   const [done,completed] = useState(false)
   const [temporary,warn] = useState(false)
+  const [target,setTarget] = useState<Offer|null>(null)
+  const opportunities=route==='#offres'||route==='#smart-cv'
+  const tracked=(o:Offer)=>jobs.some(j=>j.position===o.position&&j.company===o.company)
+  function follow(o:Offer){
+    if(tracked(o)) return
+    const job={...blank(),company:o.company,position:o.position,city:o.city,offer:o}
+    save({jobs:[job,...jobs],tasks:[{id:uuid(),job:job.id,title:'Finaliser ma candidature',due:today(),done:false},...tasks]})
+    filterBy('active')
+    search('')
+  }
   const home=route==='#espace', list=route==='#candidatures', actions=route==='#actions'
   const current = routes.find(r=>r.path===route)!
   useEffect(()=>{
@@ -104,7 +119,7 @@ export function Workspace({route}:{route:string}){
       if(!t.title || !t.job) return
       save({jobs,tasks:tasks.some(x=>x.id===t.id)?tasks.map(x=>x.id===t.id?t:x):[t,...tasks]})
       completed(t.done)
-    }else save(examples())
+    }else {save(examples());setTarget(null);location.hash='espace'}
     filterBy('active')
     search('')
     close()
@@ -145,6 +160,7 @@ export function Workspace({route}:{route:string}){
         <span className="profile"><b>CM</b><span>Camille Martin<small>Profil de démonstration</small></span></span>
         <span className="today"><CalendarDays size={16}/>{new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
       </div>
+      {opportunities ? <Opportunities route={route} initial={target} tracked={tracked} follow={follow}/> : <>
       <div className="intro">
         <div><h1>{home?'Bonjour, Camille !':current.name}</h1>
           <p>{home?(dueCount?'Vous avez '+dueCount+(dueCount===1?' action':' actions')+' à traiter aujourd’hui.':'Vous êtes à jour pour aujourd’hui.') :
@@ -185,12 +201,19 @@ export function Workspace({route}:{route:string}){
           {route==='#entretiens'&&meetings.length>upcoming.length&&<section className="panel"><div className="panel-title"><h2>Passés</h2></div>{meetingRows(meetings.filter(j=>!upcoming.includes(j)))}</section>}
         </div>
       </div>
-      <p className="session-note">{temporary?'Les modifications seront perdues au rechargement.':'Exemples fictifs. Vos modifications restent dans cet onglet jusqu’à sa fermeture.'}</p>
+      </>}
+      <p className="session-note">{temporary?'Les modifications seront perdues au rechargement.':'Les candidatures restent dans cet onglet. Le CV est effacé en quittant l’outil ou en rechargeant la page.'}</p>
       <div className="mobile-tools"><button onClick={()=>edit({type:'reset'})}>Réinitialiser la démo</button><a href="#">Retour au site</a></div>
     </div>
     {modal&&<Pop close={close} title={selected?(existing?'Modifier la candidature':'Nouvelle candidature'):task?(tasks.some(t=>t.id===task.id)?'Modifier l’action':'Nouvelle action'):'Réinitialiser la démo ?'}>
       <form onSubmit={submit}>
         {selected ? <>
+          {existing&&<button type="button" className="outline-btn" onClick={()=>{
+            setTarget(selected.offer?{...selected.offer,position:selected.position,company:selected.company,city:selected.city}:catalog.find(o=>o.company===selected.company&&o.position===selected.position)??{
+              id:'custom',company:selected.company,position:selected.position,city:selected.city,description:'',mode:'',duration:'',skills:[]
+            })
+            close();location.hash='smart-cv'
+          }}><Sparkles size={16}/>Adapter mon CV à ce poste</button>}
           <div className="fields"><label>Entreprise<input name="company" required pattern=".*\S.*" maxLength={70} defaultValue={selected.company}/></label>
           <label>Poste<input name="position" required pattern=".*\S.*" maxLength={90} defaultValue={selected.position}/></label></div>
           <div className="fields"><label>Ville<input name="city" maxLength={60} defaultValue={selected.city}/></label>

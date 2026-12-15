@@ -26,6 +26,10 @@ Pour un essai technique isolé, définir `CT_MODE=test` et un dossier privé tem
 
 ## Démonstration publique
 
+Dans [Offres](https://twizox.github.io/canditrack-landing/#offres), six exemples fictifs permettent de tester le parcours. Pour une annonce réelle, importer un PDF texte, un DOCX ou un TXT, ou coller le texte. Le suivi conserve l’annonce dans la session de l’onglet lorsqu’on ajoute une candidature.
+
+[Smart CV](https://twizox.github.io/canditrack-landing/#smart-cv) compare localement les mots de l’offre et du CV. Vérifier la première ligne (nom), les coordonnées et le texte extrait des documents à plusieurs colonnes. Les scans nécessitent une transcription. Corriger les mots-clés, cocher les compétences pertinentes puis relire le document avant export. Le modèle PDF remplace la mise en page initiale. La priorisation des projets s’appuie sur les titres de rubriques et les lignes vides entre projets. Le CV ne quitte pas le navigateur et n’est pas écrit dans le stockage de session.
+
 L’accès [Espace candidat](https://twizox.github.io/canditrack-landing/#espace) ouvre un profil fictif sans authentification. Les vues Candidatures, Actions et Entretiens sont liées. Les modifications restent dans le stockage de session de l’onglet et peuvent être réinitialisées. Aucun compte réel, synchronisation ou envoi de relance. L’accès est absent du mode campagne.
 
 Le workflow manuel « Démonstration publique sans collecte » déploie uniquement le fichier autonome sur [GitHub Pages](https://twizox.github.io/canditrack-landing/). Il désactive la collecte et bloque les envois réseau du formulaire dans le navigateur. La démonstration et la campagne partagent cette adresse. Relancer la démonstration après le lancement de la campagne remplacerait la campagne.

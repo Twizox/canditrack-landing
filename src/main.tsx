@@ -1,0 +1,168 @@
+import { useRef, useState, type FormEvent } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ArrowRight, ArrowUpRight, Check, CircleCheck, FolderOpen, LockKeyhole, Sparkles, BellRing, X, Quote } from 'lucide-react'
+import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/inter'
+import './styles.css'
+import mark from './mark.svg'
+import Flight from './Flight'
+import protocol from './protocol.json'
+import config from './validation.json'
+
+const [first, ...others] = protocol.questions
+const campaign = new URLSearchParams(location.search).get('utm_source') ?? 'direct'
+const source = protocol.sources.includes(campaign) ? campaign : 'direct'
+const localTest = import.meta.env.DEV && import.meta.env.VITE_LOCAL_TEST === 'yes' && location.hostname === '127.0.0.1'
+const live = import.meta.env.VITE_RELEASE === 'yes' && !['#equipe','#apercu'].includes(location.hash)
+const collecting = live || localTest
+const shortcut = !live && location.hash === '#apercu'
+const key = 'ct:visit:'+config.start
+function previousVisit(){
+  if(collecting) try {
+    const id = localStorage.getItem(key)
+    const answer = localStorage.getItem(key+':answer')
+    if(id && answer && first.answers.includes(answer)) return {id,answer}
+  } catch { /* La question reste affichée si le stockage est indisponible. */ }
+  return {id:'',answer:''}
+}
+const benefits = [
+  { icon: Sparkles, name: 'Personnaliser', text: 'Avec Smart CV, mettez en avant les compétences que vous avez et que l’offre demande.' },
+  { icon: FolderOpen, name: 'Organiser', text: 'Retrouvez chaque candidature, le CV envoyé et vos échanges au même endroit.' },
+  { icon: BellRing, name: 'Progresser', text: 'Repérez les entreprises à relancer et la prochaine étape pour chaque candidature.' },
+]
+
+async function post(path: string, data: object) {
+  const api = localTest ? 'http://127.0.0.1:8787' : config.api
+  const response = await fetch(api + '/' + path, {
+    method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
+    headers: {'Content-Type':'application/json'}, body: JSON.stringify(data),
+    signal: AbortSignal.timeout(12000),
+  })
+  if (!response.ok || (await response.json()).ok !== true) throw new Error()
+}
+
+function Privacy() {
+  return <details>
+    <summary><LockKeyhole size={15}/> Données personnelles</summary>
+    {live ? <div className="notice">
+      <p>Responsable du traitement — {config.controller}. <a href={config.contactUrl}>Contacter le responsable <ArrowUpRight size={14}/></a></p>
+      <p>{config.purpose} {config.basis}</p><p>{config.countingNotice}</p>
+      <p>{config.recipients} {config.retention}</p><p>{config.rights}</p>
+    </div> : <p className="notice">{localTest ? 'Essai technique enregistré dans la base locale de simulation.' : 'Aperçu privé sans collecte. Les mentions sur le traitement des données restent à valider avant l’ouverture de la liste d’attente.'}</p>}
+  </details>
+}
+
+function Signup({id, answer, close}: {id:string,answer:string,close:()=>void}) {
+  const [status,set] = useState<'idle'|'pending'|'done'|'error'>('idle')
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (status === 'pending') return
+    const values = new FormData(event.currentTarget)
+    set('pending')
+    try {
+      if (collecting) await post('signup', {id, answer, method:values.get('q2'),time:values.get('q3'),
+        email: String(values.get('email')).trim(), recontact:values.has('recontact')})
+      set('done')
+    } catch { set('error') }
+  }
+  return <>
+    <button className="close" type="button" aria-label="Fermer" onClick={close}><X size={21}/></button>
+    {status==='done' ? <div role="status" className="done">
+      <CircleCheck size={42}/><h2>{live ? 'Merci pour votre réponse !' : 'Aperçu terminé'}</h2>
+      <p>{live ? 'Votre demande a bien été prise en compte.' : localTest ? 'Simulation enregistrée localement.' : 'Aucune donnée n’a été envoyée. La liste d’attente est encore fermée.'}</p>
+    </div> :
+    <form onSubmit={submit}>
+      <h2>Liste d’attente</h2>
+      {!live && <p className="demo">Simulation uniquement. Utilisez une adresse fictive.</p>}
+      <p className="recap"><Check size={18}/><span>{first.title} <strong>{answer}</strong></span></p>
+      {others.map((q,i)=><label key={q.title}>{q.title}
+        <select name={'q'+(i+2)} defaultValue="" required>
+          <option value="" disabled>Choisissez une réponse</option>
+          {q.answers.map(item=><option key={item}>{item}</option>)}
+        </select>
+      </label>)}
+      <label>Adresse e-mail<input name="email" type="email" autoComplete={live?'email':'off'} required maxLength={254} pattern=".+@.+[.].+" placeholder="Votre adresse e-mail"/></label>
+      <label className="opt"><input type="checkbox" name="recontact"/>J’accepte d’être recontacté(e) pour un entretien sur le projet (facultatif).</label>
+      <Privacy/>
+      {status==='error' && <p role="alert">Envoi non confirmé. Vérifiez votre connexion et réessayez.</p>}
+      <button className="primary" disabled={status==='pending'}>{status==='pending'?'Envoi en cours…':'Rejoindre la liste d’attente'} <ArrowRight/></button>
+    </form>}
+  </>
+}
+
+function App(){
+  const [previous] = useState(previousVisit)
+  const [seen,show] = useState(shortcut || !!previous.answer)
+  const [answer, choose] = useState(previous.answer)
+  const [busy,wait] = useState(false)
+  const [error,fail] = useState(false)
+  const [opened,open] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const visitor = useRef(previous.id)
+  const title = useRef<HTMLHeadingElement>(null)
+  async function qualify(value:string) {
+    if (busy) return
+    wait(true)
+    fail(false)
+    try {
+      if (collecting) {
+        const id = localStorage.getItem(key) || crypto.randomUUID()
+        localStorage.setItem(key,id)
+        visitor.current = id
+        await post('visit',{id,answer:value,source})
+        localStorage.setItem(key+':answer',value)
+      }
+      choose(value)
+      show(true)
+      requestAnimationFrame(()=>{window.scrollTo(0,0);title.current?.focus({preventScroll:true})})
+    } catch {fail(true)} finally { wait(false) }
+  }
+  function join(){
+    if(!answer){show(false);return}
+    open(true)
+    dialog.current?.showModal()
+  }
+  return <div className="shell">
+    <header className="flex items-center justify-between">
+      <div className="brand flex items-center"><img src={mark} alt=""/>CandiTrack</div>
+      <span className="state flex items-center gap-2"><i/> {live?'En conception':'Aperçu privé'}</span>
+    </header>
+    <main>
+      <div className={'hero '+(seen?'':'gate')}>
+        <div className="copy">
+          <div className="eyebrow"><span/> {seen?'Recherche d’alternance':'Projet étudiant'}</div>
+          {seen ? <>
+            <h1 ref={title} tabIndex={-1}>Moins de temps à préparer vos candidatures, <em>plus de temps pour trouver votre alternance.</em></h1>
+            <p className="lead">Un assistant intelligent pour aider les étudiants à adapter leur CV à chaque offre, organiser leurs candidatures et savoir qui relancer.</p>
+            <button type="button" className="primary" onClick={join}>Rejoindre la liste d’attente <ArrowRight size={21}/></button>
+          </> : <>
+            <h1>{first.title.slice(0,first.title.indexOf('30 derniers'))}<em>30 derniers jours&nbsp;?</em></h1>
+            <div className="flex gap-3 choices" role="group" aria-label={first.title}>
+              {first.answers.map((value,i)=><button type="button" key={value} disabled={busy} onClick={()=>qualify(value)} className={i?'secondary':'primary'}>{value} <ArrowRight size={19}/></button>)}
+            </div>
+            {live && <p className="info">{config.countingNotice}</p>}
+            {error && <p role="alert">Impossible d’enregistrer votre réponse. Vérifiez la connexion et l’accès au stockage de votre navigateur, puis réessayez.</p>}
+          </>}
+        </div>
+        <Flight/>
+      </div>
+      {seen && <>
+        <ul className="benefits grid md:grid-cols-3">
+          {benefits.map(({icon:Icon,name,text})=><li key={name}>
+            <div className="symbol"><Icon strokeWidth={1.85}/></div>
+            <div><h2>{name}</h2><p>{text}</p></div>
+          </li>)}
+        </ul>
+        <aside className="evidence"><Quote size={22}/>
+          {live ? <blockquote>« {config.quote} » <cite>— {config.attribution}</cite></blockquote> :
+            <span>Entretien V03 · Citation en attente de vérification</span>}
+        </aside>
+      </>}
+    </main>
+    <footer><span>CandiTrack · Projet étudiant en cours de conception</span><Privacy/></footer>
+    <dialog aria-label="Inscription à la liste d’attente" ref={dialog} onClose={()=>open(false)}>
+      {opened && <Signup id={visitor.current} answer={answer} close={()=>dialog.current?.close()}/>}
+    </dialog>
+  </div>
+}
+createRoot(document.getElementById('root')!).render(<App/>)

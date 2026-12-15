@@ -1,0 +1,55 @@
+name: Publication CandiTrack
+on:
+  workflow_dispatch:
+    inputs:
+      gel:
+        description: Fiche de gel signée et datée
+        type: boolean
+        required: true
+        default: false
+      citation:
+        description: Verbatim vérifié et diffusion autorisée
+        type: boolean
+        required: true
+        default: false
+      rgpd:
+        description: Mentions et méthode de mesure validées
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.gel && inputs.citation && inputs.rgpd
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run release
+        env:
+          VITE_RELEASE: 'yes'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

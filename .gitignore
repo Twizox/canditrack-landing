@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+*.db*
+*.sqlite*
+*.log
+*.csv
+*.xlsx
+*.pem
+*.key
+.DS_Store
+.vite/

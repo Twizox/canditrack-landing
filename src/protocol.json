@@ -1,0 +1,43 @@
+{
+  "questions": [
+    {
+      "title": "Avez-vous envoyé au moins une candidature pour une alternance au cours des 30 derniers jours ?",
+      "answers": [
+        "Oui",
+        "Non"
+      ]
+    },
+    {
+      "title": "Lors de votre dernière candidature, comment avez-vous adapté votre CV à l’offre ?",
+      "answers": [
+        "CV habituel",
+        "Modification manuelle",
+        "Outil d’intelligence artificielle",
+        "Aide d’une autre personne",
+        "Autre méthode"
+      ]
+    },
+    {
+      "title": "Combien de temps avez-vous consacré à la préparation et au suivi de vos candidatures durant les sept derniers jours ?",
+      "answers": [
+        "Aucun",
+        "Moins d’une heure",
+        "De 1 h à moins de 3 h",
+        "De 3 h à 5 h",
+        "Plus de 5 h"
+      ]
+    }
+  ],
+  "sources": [
+    "linkedin",
+    "discord",
+    "groupes",
+    "ecoles",
+    "recommandations",
+    "direct"
+  ],
+  "minimum": 100,
+  "days": 21,
+  "go": 15,
+  "pivot": 5
+}

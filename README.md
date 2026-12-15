@@ -26,6 +26,8 @@ Pour un essai technique isolé, définir `CT_MODE=test` et un dossier privé tem
 
 ## Démonstration publique
 
+L’accès [Espace candidat](https://twizox.github.io/canditrack-landing/#espace) ouvre un profil fictif sans authentification. Les vues Candidatures, Actions et Entretiens sont liées. Les modifications restent dans le stockage de session de l’onglet et peuvent être réinitialisées. Aucun compte réel, synchronisation ou envoi de relance. L’accès est absent du mode campagne.
+
 Le workflow manuel « Démonstration publique sans collecte » déploie uniquement le fichier autonome sur [GitHub Pages](https://twizox.github.io/canditrack-landing/). Il désactive la collecte et bloque les envois réseau du formulaire dans le navigateur. La démonstration et la campagne partagent cette adresse. Relancer la démonstration après le lancement de la campagne remplacerait la campagne.
 
 ## Publication manuelle de la campagne

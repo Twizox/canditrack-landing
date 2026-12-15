@@ -25,7 +25,7 @@ jobs:
           VITE_LOCAL_TEST: 'no'
       - name: Préparer uniquement la démonstration autonome
         run: |
-          grep -q 'Démonstration' dist/index.html
+          grep -q 'Espace candidat' dist/index.html
           grep -q 'Moins de temps' dist/index.html
           grep -q "connect-src 'none'" dist/index.html
           mkdir demo

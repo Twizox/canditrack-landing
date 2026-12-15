@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { UserRound } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, ArrowUpRight, Check, CircleCheck, FolderOpen, LockKeyhole, Sparkles, BellRing, X, Quote } from 'lucide-react'
 import '@fontsource-variable/plus-jakarta-sans'
@@ -6,6 +7,7 @@ import '@fontsource-variable/inter'
 import './styles.css'
 import mark from './mark.svg'
 import Flight from './Flight'
+import { Workspace, routes } from './Workspace'
 import protocol from './protocol.json'
 import config from './validation.json'
 
@@ -92,6 +94,18 @@ function Signup({id, answer, close}: {id:string,answer:string,close:()=>void}) {
 }
 
 export function App(){
+  const [route,go] = useState(address.hash)
+  useEffect(()=>{
+    const change = () => { go(location.hash); window.scrollTo(0,0) }
+    window.addEventListener('hashchange',change)
+    return () => window.removeEventListener('hashchange',change)
+  },[])
+  if(import.meta.env.VITE_RELEASE !== 'yes' && !localTest && routes.some(r=>r.path===route))
+    return <Workspace route={route}/>
+  return <Landing/>
+}
+
+function Landing(){
   const [previous] = useState(previousVisit)
   const [seen,show] = useState(shortcut || !!previous.answer)
   const [answer, choose] = useState(previous.answer)
@@ -125,7 +139,9 @@ export function App(){
   return <div className="shell">
     <header className="flex items-center justify-between">
       <div className="brand flex items-center"><img src={mark} alt=""/>CandiTrack</div>
-      <span className="state flex items-center gap-2"><i/> {live?'En conception':'Démonstration'}</span>
+      {import.meta.env.VITE_RELEASE !== 'yes' && !localTest && shortcut ?
+        <a href="#espace" className="candidate-link"><UserRound size={17}/> Espace candidat</a> :
+        <span className="state flex items-center gap-2"><i/> {live?'En conception':'Démonstration'}</span>}
     </header>
     <main>
       <div className={'hero '+(seen?'':'gate')}>

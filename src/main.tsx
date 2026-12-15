@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { UserRound } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, ArrowUpRight, Check, CircleCheck, FolderOpen, LockKeyhole, Sparkles, BellRing, X, Quote } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BellRing, Check, CircleCheck, FolderOpen, LockKeyhole, Quote, Sparkles, UserRound, X } from 'lucide-react'
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/inter'
 import './styles.css'
@@ -12,6 +11,8 @@ import protocol from './protocol.json'
 import config from './validation.json'
 
 const [first, ...others] = protocol.questions
+// Met en valeur la fin de la question. Si la formulation change, le titre reste affiché en entier.
+const highlight = first.title.lastIndexOf('30 derniers')
 const address = import.meta.env.SSR ? new URL('http://localhost/') : location
 const campaign = new URLSearchParams(address.search).get('utm_source') ?? 'direct'
 const source = protocol.sources.includes(campaign) ? campaign : 'direct'
@@ -152,7 +153,7 @@ function Landing(){
             <p className="lead">Un assistant intelligent pour aider les étudiants à adapter leur CV à chaque offre, organiser leurs candidatures et savoir qui relancer.</p>
             <button type="button" className="primary" onClick={join}>Rejoindre la liste d’attente <ArrowRight size={21}/></button>
           </> : <>
-            <h1>{first.title.slice(0,first.title.indexOf('30 derniers'))}<em>30 derniers jours&nbsp;?</em></h1>
+            <h1>{highlight<0 ? first.title : <>{first.title.slice(0,highlight)}<em>{first.title.slice(highlight).replace(/ \?$/,'\u00a0?')}</em></>}</h1>
             <div className="flex gap-3 choices" role="group" aria-label={first.title}>
               {first.answers.map((value,i)=><button type="button" key={value} disabled={busy} onClick={()=>qualify(value)} className={i?'secondary':'primary'}>{value} <ArrowRight size={19}/></button>)}
             </div>

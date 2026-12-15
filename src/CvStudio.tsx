@@ -27,7 +27,13 @@ export function CvStudio({source,offer,back,track}:Props){
   const [failed,report]=useState(false)
   const container=useRef<HTMLDivElement>(null)
   const request=useRef<AbortController|null>(null)
-  const pdf=useMemo(()=>makePDF(cv,layout,offer.company),[cv,layout,offer.company])
+  // Le PDF n’est recomposé qu’après une courte pause dans la saisie.
+  const [printed,print]=useState(cv)
+  useEffect(()=>{
+    const timeout=setTimeout(()=>print(cv),250)
+    return ()=>clearTimeout(timeout)
+  },[cv])
+  const pdf=useMemo(()=>makePDF(printed,layout,offer.company),[printed,layout,offer.company])
   const pages=pdf.getNumberOfPages()
   const current=Math.min(pages,page)
   useEffect(()=>{
@@ -64,7 +70,7 @@ export function CvStudio({source,offer,back,track}:Props){
     finally{work(false)}
   }
   function save(){
-    pdf.save('CV-'+offer.company.replace(/[^\p{L}0-9-]+/gu,'-').slice(0,60)+'.pdf')
+    makePDF(cv,layout,offer.company).save('CV-'+offer.company.replace(/[^\p{L}0-9-]+/gu,'-').slice(0,60)+'.pdf')
   }
   return <div className="studio">
     <div className="studio-header">
@@ -103,7 +109,7 @@ export function CvStudio({source,offer,back,track}:Props){
         </div>
         <div className="sheet-wrap">
           <div className="sheet" ref={container} hidden={error}/>
-          {error?<p role="alert">Impossible d’afficher l’aperçu sur ce navigateur. Le téléchargement PDF reste disponible.</p>:loading&&<span className="rendering">Mise à jour…</span>}
+          {error?<p role="alert">Impossible d’afficher l’aperçu sur ce navigateur. Le téléchargement PDF reste disponible.</p>:(loading||printed!==cv)&&<span className="rendering">Mise à jour…</span>}
           {pages>1&&<div className="pager">
             <button disabled={current===1} onClick={()=>show(current-1)} aria-label="Précédente"><ChevronLeft size={18}/></button>
             {current} / {pages}

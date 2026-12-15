@@ -58,7 +58,7 @@ Le CV est traité en mémoire et ne rejoint pas le stockage de session. Téléch
 
 ## Développement
 
-Prérequis  ·  Node.js 24 et npm
+Prérequis  ·  Node.js 24 (22.13 au minimum) et npm
 
 ```sh
 npm ci
@@ -69,6 +69,7 @@ Ouvrez le chemin `/canditrack-landing/` sur le serveur indiqué.
 
 | Commande | Résultat |
 | --- | --- |
+| `npm test` | Tests de l’analyse des offres, du classement des expériences et de la composition PDF. |
 | `npm run build` | Vérification TypeScript, compilation Vite et création du fichier autonome `dist/index.html`. |
 | `npm run preview` | Consultation du build sur un serveur local. |
 | `npm run release` | Vérification des validations avant compilation de la campagne. |
@@ -81,7 +82,9 @@ Le fichier autonome peut être ouvert par double-clic. La démo fonctionne sans 
 - [Opportunities.tsx](src/Opportunities.tsx) relie les offres au parcours Smart CV.
 - [localModel.ts](src/localModel.ts) contient les exemples d’apprentissage, le classement et la rédaction.
 - [CvStudio.tsx](src/CvStudio.tsx) et [resumePDF.ts](src/resumePDF.ts) pilotent l’édition et les trois modèles A4.
-- [build.yml](.github/workflows/build.yml) joint le fichier HTML autonome à chaque compilation réussie sur `main`. Aucun site public n’est déployé.
+- [build.yml](.github/workflows/build.yml) lance les tests et joint le fichier HTML autonome à chaque compilation réussie sur `main`. Aucun site public n’est déployé automatiquement.
+- [demo.yml](.github/workflows/demo.yml) publie la démonstration sans collecte sur GitHub Pages, seulement s’il est lancé à la main et si Pages est activé. Le supprimer si la démo doit rester réservée à l’équipe.
+- Le build de campagne (`VITE_RELEASE=yes`) remplace l’espace candidat par [WorkspaceOff.tsx](src/WorkspaceOff.tsx) : la page publique ne charge ni Smart CV ni la génération PDF.
 
 ## Campagne de test de la promesse
 
@@ -102,7 +105,7 @@ Ajouter `?utm_source=linkedin`, `discord`, `groupes`, `ecoles` ou `recommandatio
 
 ## API et données privées
 
-Si GitHub Pages est réactivé, il hébergera seulement les fichiers statiques de `dist`. Héberger séparément `server/` avec `src/protocol.json` et `src/validation.json` sur un serveur Node 24 disposant d’un volume persistant privé. Définir `CT_DATA_DIR` sur un chemin absolu hors du dépôt et de toute racine web, accessible au seul compte du service. Lancer `npm run api` depuis la racine du projet. L’écoute se fait sur 127.0.0.1, port 8787 par défaut. Placer un proxy HTTPS devant les routes POST et OPTIONS `/visit` et `/signup`, limiter les requêtes et désactiver les journaux contenant des données personnelles. Avant tout lancement, adapter l’origine autorisée dans `server/api.mjs` au domaine retenu. Aucun accès HTTP de lecture aux réponses.
+Si GitHub Pages est réactivé, il hébergera seulement les fichiers statiques de `dist`. Héberger séparément `server/` avec `src/protocol.json` et `src/validation.json` sur un serveur Node 24 disposant d’un volume persistant privé. Définir `CT_DATA_DIR` sur un chemin absolu hors du dépôt et de toute racine web, accessible au seul compte du service. Lancer `npm run api` depuis la racine du projet. L’écoute se fait sur 127.0.0.1, port 8787 par défaut. Placer un proxy HTTPS devant les routes POST et OPTIONS `/visit` et `/signup`, limiter les requêtes et désactiver les journaux contenant des données personnelles. Avant tout lancement, définir `CT_ORIGIN` sur l’origine HTTPS du site retenu, sans chemin ni barre finale (par défaut `https://vinc3e.github.io`). Aucun accès HTTP de lecture aux réponses.
 
 Seul l’opérateur autorisé exécute `npm run report` avec le même dossier privé. Il obtient les volumes par canal et le taux global des inscrits qualifiés sur les visiteurs qualifiés. Le résultat reste provisoire avant clôture. Après clôture, la décision exige au moins 100 visiteurs qualifiés et `CT_COUNT_VERIFIED=yes` après vérification du comptage. GO dès 15 %, PIVOT à partir de 5 % et en dessous de 15 %, KILL en dessous de 5 %. Organiser les demandes de suppression et la purge du volume et des sauvegardes à l’échéance validée. Ne jamais déposer de réponses, d’export, de justificatif signé ou de secret dans GitHub.
 

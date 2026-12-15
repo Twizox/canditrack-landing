@@ -4,7 +4,9 @@ import c from '../src/validation.json' with {type:'json'}
 import p from '../src/protocol.json' with {type:'json'}
 
 if (!test) await import('./release.mjs')
-const origin = test ? 'http://127.0.0.1:5175' : 'https://vinc3e.github.io'
+const origin = test ? 'http://127.0.0.1:5175' : process.env.CT_ORIGIN || 'https://vinc3e.github.io'
+if (!test && (new URL(origin).protocol!=='https:' || new URL(origin).origin!==origin))
+  throw Error('CT_ORIGIN doit être une origine HTTPS sans chemin, par exemple https://exemple.fr')
 const [qualification,method,time] = p.questions
 const visit = db.prepare('INSERT OR IGNORE INTO visitors VALUES (?,?,?,?)')
 const lookup = db.prepare('SELECT answer FROM visitors WHERE id=?')

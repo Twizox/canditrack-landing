@@ -1,9 +1,9 @@
-import { useState, useRef, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, ChevronRight, FileText, MapPin, Plus, Search, Sparkles, Upload, X } from 'lucide-react'
 import { isExample, normalize, parseSkills, sample, type Offer } from './offers'
 import { Company } from './Company'
 import { CvStudio } from './CvStudio'
-import { readDocument } from './cvFiles'
+import { loadPDF, readDocument } from './cvFiles'
 import './opportunities.css'
 
 type Props={route:string, tracked:(o:Offer)=>boolean, follow:(o:Offer)=>void, initial:Offer|null, catalog:Offer[], remember:(o:Offer)=>void, resetFilter:()=>void}
@@ -36,6 +36,12 @@ export function Opportunities({route,tracked,follow,initial,catalog,remember,res
   const [cv,setCV]=useState('')
   const [generating,generate]=useState(false)
   const smart=route==='#smart-cv'
+  // Prépare PDF.js pendant que la personne choisit son CV : l’aperçu s’affiche plus vite ensuite.
+  useEffect(()=>{
+    if(!smart)return
+    const timeout=setTimeout(()=>loadPDF().catch(()=>{}),400)
+    return ()=>clearTimeout(timeout)
+  },[smart])
   const offers=catalog.filter(o=>(!available||!tracked(o))&&(!mode||o.mode===mode)&&normalize([o.company,o.position,o.city,...o.skills].join(' ')).includes(normalize(search)))
   const selected=smart||editing?choice:offers.find(o=>o.id===choice.id)??offers[0]
   function adapt(o:Offer){
@@ -113,7 +119,7 @@ export function Opportunities({route,tracked,follow,initial,catalog,remember,res
         <label>Texte du CV<textarea value={cv} rows={7} placeholder="Collez votre CV ici, avec votre nom sur la première ligne." onChange={e=>setCV(e.target.value)}/></label>
         <button className="primary" disabled={!cv.trim()} onClick={()=>{generate(true);window.scrollTo(0,0)}}><Sparkles size={17}/>Générer mon CV</button>
       </section>
-      <aside className="panel offer-detail target-offer">
+      <aside className="panel offer-detail target-offer" aria-label="Offre ciblée">
         <span className="demo-tag">{isExample(choice)?'Offre fictive':'Offre importée'}</span><h2>{choice.position}</h2>
         <p>{choice.company}{choice.city?' · '+choice.city:''}</p>
         <details className="missions"><summary>Relire les missions</summary><p className="description">{choice.description}</p></details>

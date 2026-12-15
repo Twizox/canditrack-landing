@@ -162,8 +162,8 @@ export function Workspace({route}:{route:string}){
   const selected = modal?.type==='job'?modal.job:null
   const task=modal?.type==='task'?modal.task:null
   return <div className="workspace">
-    <aside className="rail">
-      <a className="brand flex items-center" href="#"><img alt="" src={mark}/>CandiTrack</a>
+    <aside className="rail" aria-label="Menu de l’espace candidat">
+      <a className="brand flex items-center" href="#"><img alt="" src={mark} width={36} height={36}/>CandiTrack</a>
       <nav aria-label="Espace candidat">{routes.map(r=><a key={r.path} href={r.path} aria-label={r.name} onClick={()=>{if(r===current)window.scrollTo(0,0)}} aria-current={r===current?'page':undefined}>
         <r.icon size={19}/><span className="full-label">{r.name}</span><span className="short-label" aria-hidden="true">{r.short}</span>{r.path==='#actions'&&pending.length>0&&<b>{pending.length}</b>}
       </a>)}</nav>

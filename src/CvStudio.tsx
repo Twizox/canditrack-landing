@@ -52,7 +52,7 @@ export function CvStudio({source,offer,back,track}:Props){
         if(live){container.current?.replaceChildren(next);warn(false)}
       }catch{if(live)warn(true)}
       finally{if(live)wait(false)}
-    },160)
+    },30)
     return ()=>{live=false;clearTimeout(timeout)}
   },[pdf,current])
   function update(key:keyof Resume,value:string){

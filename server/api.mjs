@@ -4,7 +4,7 @@ import c from '../src/validation.json' with {type:'json'}
 import p from '../src/protocol.json' with {type:'json'}
 
 if (!test) await import('./release.mjs')
-const origin = test ? 'http://127.0.0.1:5175' : 'https://twizox.github.io'
+const origin = test ? 'http://127.0.0.1:5175' : 'https://vinc3e.github.io'
 const [qualification,method,time] = p.questions
 const visit = db.prepare('INSERT OR IGNORE INTO visitors VALUES (?,?,?,?)')
 const lookup = db.prepare('SELECT answer FROM visitors WHERE id=?')

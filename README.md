@@ -6,15 +6,18 @@
 
 **De l’offre d’alternance au CV personnalisé, puis au suivi des relances.**
 
-[Ouvrir la démo](https://twizox.github.io/canditrack-landing/) · [Parcourir les offres](https://twizox.github.io/canditrack-landing/#offres) · [Essayer Smart CV](https://twizox.github.io/canditrack-landing/#smart-cv) · [Voir mes candidatures](https://twizox.github.io/canditrack-landing/#candidatures)
+[Télécharger la démo privée](https://github.com/Vinc3e/canditrack-landing/actions/workflows/build.yml) · [Guide rapide](#essayer-avec-un-cv-fictif) · [Modèles de CV](#trois-présentations-pdf)
 
 </div>
+
+> **Accès réservé à l’équipe**
+> Connectez-vous à GitHub avec un compte qui a accès au dépôt. Dans [Compilation privée](https://github.com/Vinc3e/canditrack-landing/actions/workflows/build.yml), ouvrez la dernière exécution réussie de la branche `main`. Sous **Artifacts**, téléchargez **CandiTrack-demo**, décompressez l’archive et ouvrez **CandiTrack.html** dans votre navigateur. GitHub Pages est désactivé.
 
 ![Smart CV avec les compétences repérées, les rubriques modifiables et le PDF technique](docs/smart-cv.png)
 
 ## Essayer avec un CV fictif
 
-1. Dans **Offres**, sélectionnez le poste de développeur front-end chez Kanso et cliquez sur **Adapter mon CV**.
+1. Ouvrez **Espace candidat**. Dans **Offres**, sélectionnez le poste de développeur front-end chez Kanso et cliquez sur **Adapter mon CV**.
 2. Choisissez **Utiliser un exemple**, puis **Générer mon CV**. Le projet React passe en tête des expériences.
 3. Relisez le profil et les compétences. Modifiez une rubrique pour voir le PDF se mettre à jour. Sélectionnez une présentation et confirmez votre relecture pour télécharger le fichier.
 4. Cliquez sur **Ajouter à mes candidatures**. Une action de suivi apparaît dans le tableau de bord. Pour prévoir un entretien, ouvrez la candidature, sélectionnez le statut **Entretien** et renseignez le créneau.
@@ -47,7 +50,7 @@ Le classifieur est un petit modèle spécialisé. La rédaction libre dépend du
 
 ![Vue des candidatures, des tâches et du prochain entretien](docs/espace.png)
 
-L’[espace candidat](https://twizox.github.io/canditrack-landing/#espace) est une simulation sans compte. Les offres importées, les candidatures, les tâches et les notes restent dans le stockage de session de l’onglet. **Réinitialiser la démo** recharge les exemples.
+L’**espace candidat** est une simulation sans compte. Les offres importées, les candidatures, les tâches et les notes restent dans le stockage de session de l’onglet. **Réinitialiser la démo** recharge les exemples.
 
 Le CV est traité en mémoire et ne rejoint pas le stockage de session. Téléchargez le PDF avant de quitter l’outil ou de recharger la page. La démo ne transmet aucune candidature aux employeurs et ne collecte aucune inscription.
 
@@ -78,11 +81,11 @@ Le fichier autonome peut être ouvert par double-clic. La démo fonctionne sans 
 - [Opportunities.tsx](src/Opportunities.tsx) relie les offres au parcours Smart CV.
 - [localModel.ts](src/localModel.ts) contient les exemples d’apprentissage, le classement et la rédaction.
 - [CvStudio.tsx](src/CvStudio.tsx) et [resumePDF.ts](src/resumePDF.ts) pilotent l’édition et les trois modèles A4.
-- [demo.yml](.github/workflows/demo.yml) publie la démonstration manuellement. Un envoi sur `main` lance uniquement la compilation.
+- [build.yml](.github/workflows/build.yml) joint le fichier HTML autonome à chaque compilation réussie sur `main`. Aucun site public n’est déployé.
 
 ## Campagne de test de la promesse
 
-> La démo publique et la campagne partagent la même adresse. Le déploiement de l’une remplace l’autre. La collecte est fermée dans la démo.
+> Le dépôt est privé. Les étapes ci-dessous concernent une éventuelle campagne ultérieure. La collecte est fermée dans la démo.
 
 La page de campagne conserve la qualification avant exposition à la promesse, un seul appel à l’action et les trois questions de la fiche de gel. Le profil de démonstration n’y est pas accessible. Le suffixe `#equipe` permet un essai sans mesure.
 
@@ -99,7 +102,7 @@ Ajouter `?utm_source=linkedin`, `discord`, `groupes`, `ecoles` ou `recommandatio
 
 ## API et données privées
 
-GitHub Pages héberge seulement les fichiers statiques de `dist`. Héberger séparément `server/` avec `src/protocol.json` et `src/validation.json` sur un serveur Node 24 disposant d’un volume persistant privé. Définir `CT_DATA_DIR` sur un chemin absolu hors du dépôt et de toute racine web, accessible au seul compte du service. Lancer `npm run api` depuis la racine du projet. L’écoute se fait sur 127.0.0.1, port 8787 par défaut. Placer un proxy HTTPS devant les routes POST et OPTIONS `/visit` et `/signup`, limiter les requêtes et désactiver les journaux contenant des données personnelles. L’origine attendue est celle des Pages de Twizox. Aucun accès HTTP de lecture aux réponses.
+Si GitHub Pages est réactivé, il hébergera seulement les fichiers statiques de `dist`. Héberger séparément `server/` avec `src/protocol.json` et `src/validation.json` sur un serveur Node 24 disposant d’un volume persistant privé. Définir `CT_DATA_DIR` sur un chemin absolu hors du dépôt et de toute racine web, accessible au seul compte du service. Lancer `npm run api` depuis la racine du projet. L’écoute se fait sur 127.0.0.1, port 8787 par défaut. Placer un proxy HTTPS devant les routes POST et OPTIONS `/visit` et `/signup`, limiter les requêtes et désactiver les journaux contenant des données personnelles. Avant tout lancement, adapter l’origine autorisée dans `server/api.mjs` au domaine retenu. Aucun accès HTTP de lecture aux réponses.
 
 Seul l’opérateur autorisé exécute `npm run report` avec le même dossier privé. Il obtient les volumes par canal et le taux global des inscrits qualifiés sur les visiteurs qualifiés. Le résultat reste provisoire avant clôture. Après clôture, la décision exige au moins 100 visiteurs qualifiés et `CT_COUNT_VERIFIED=yes` après vérification du comptage. GO dès 15 %, PIVOT à partir de 5 % et en dessous de 15 %, KILL en dessous de 5 %. Organiser les demandes de suppression et la purge du volume et des sauvegardes à l’échéance validée. Ne jamais déposer de réponses, d’export, de justificatif signé ou de secret dans GitHub.
 
@@ -111,6 +114,6 @@ Pour un essai technique isolé, définir `CT_MODE=test` et un dossier privé tem
 1. Confirmer la fiche signée, les dates réelles, la méthode de comptage, la transcription et l’autorisation de diffusion de V03, puis les mentions RGPD. Le test doit durer au moins trois semaines. Conserver les justificatifs hors du dépôt.
 2. Compléter `src/validation.json` uniquement avec les informations destinées au public. Utiliser des dates ISO avec fuseau, une fin exclusive, une URL de contact HTTPS et la racine HTTPS de l’API sans barre finale. Renseigner la notice de comptage avant l’enregistrement de la première réponse. Les champs booléens ne remplacent pas les validations humaines.
 3. Vérifier la connexion à l’hébergement choisi et le parcours. Le document prévoit aussi un test de compréhension en cinq secondes avec une personne extérieure au groupe.
-4. Après confirmation seulement, sélectionner GitHub Actions comme source dans Settings → Pages dans le dépôt. Le workflow « Publication CandiTrack » se lance manuellement sur main avec les trois confirmations. Chaque push déclenche uniquement la compilation. Une validation incomplète bloque la publication. Vérifier l’URL renvoyée par GitHub et la fermeture du formulaire en fin de campagne.
+4. Après confirmation seulement, vérifier la disponibilité de Pages avec l’offre GitHub du dépôt et sélectionner GitHub Actions dans Settings → Pages. Le workflow « Publication CandiTrack » se lance manuellement sur main avec les trois confirmations. Chaque push déclenche uniquement la compilation. Une validation incomplète bloque la publication. Vérifier l’URL renvoyée par GitHub et la fermeture du formulaire en fin de campagne.
 
 </details>

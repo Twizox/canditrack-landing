@@ -18,3 +18,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_RELEASE: 'no'
+          VITE_LOCAL_TEST: 'no'
+      - name: Préparer la démo hors ligne
+        if: github.event_name == 'push'
+        run: |
+          grep -q "connect-src 'none'" dist/index.html
+          cp dist/index.html CandiTrack.html
+      - name: Joindre la démo à la compilation privée
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CandiTrack-demo
+          path: CandiTrack.html
+          if-no-files-found: error

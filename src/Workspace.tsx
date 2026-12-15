@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, ChevronRight, LayoutDashboard, LogOut, Pencil, Plus, Search, X, Clock3, ListChecks, RotateCcw, Send, Video } from 'lucide-react'
+import { Company } from './Company'
+import { Panorama } from './Flight'
 import mark from './mark.svg'
 import './workspace.css'
 import { SearchCheck, Sparkles } from 'lucide-react'
@@ -7,12 +9,12 @@ import { Opportunities } from './Opportunities'
 import { examples as catalog, type Offer } from './offers'
 
 export const routes = [
-  { path:'#espace', name:'Vue d’ensemble', icon:LayoutDashboard },
-  { path:'#offres', name:'Offres', icon:SearchCheck },
-  { path:'#smart-cv', name:'Smart CV', icon:Sparkles },
-  { path:'#candidatures', name:'Candidatures', icon:BriefcaseBusiness },
-  { path:'#actions', name:'Actions', icon:ListChecks },
-  { path:'#entretiens', name:'Entretiens', icon:CalendarDays },
+  { path:'#espace', name:'Vue d’ensemble', short:'Accueil', icon:LayoutDashboard },
+  { path:'#offres', name:'Offres', short:'Offres', icon:SearchCheck },
+  { path:'#smart-cv', name:'Smart CV', short:'CV', icon:Sparkles },
+  { path:'#candidatures', name:'Candidatures', short:'Suivi', icon:BriefcaseBusiness },
+  { path:'#actions', name:'Actions', short:'Actions', icon:ListChecks },
+  { path:'#entretiens', name:'Entretiens', short:'Agenda', icon:CalendarDays },
 ]
 const stages = ['À préparer','Envoyée','Relancée','Entretien','Offre reçue','Terminée'] as const
 type Job = {id:string, company:string, position:string, city:string, stage:number, date:string, meeting:string, notes:string, offer:Offer}
@@ -55,9 +57,6 @@ function Pop({children,close,title}:{children:ReactNode,close:()=>void,title:str
     <h2>{title}</h2>{children}
   </dialog>
 }
-function Logo({job}:{job:Job}){
-  return <span aria-hidden="true" className={'monogram tint'+job.company.charCodeAt(0)%6}>{job.company[0]?.toUpperCase()}</span>
-}
 function Badge({stage}:{stage:number}){
   return <span className={'badge s'+stage}><i/>{stages[stage]}</span>
 }
@@ -67,6 +66,20 @@ export function Workspace({route}:{route:string}){
   const [filter,filterBy] = useState('active')
   const [query,search] = useState('')
   const [done,completed] = useState(false)
+  const [notice,notify]=useState<{text:string,undo?:Task}|null>(null)
+  useEffect(()=>{
+    if(!notice) return
+    const timer=window.setTimeout(()=>notify(null),notice.undo?7000:3500)
+    return ()=>window.clearTimeout(timer)
+  },[notice])
+  function toggle(t:Task){
+    save({jobs,tasks:tasks.map(x=>x.id===t.id?{...x,done:!x.done}:x)})
+    notify({text:t.done?'Action remise à faire':'Action terminée',undo:t})
+  }
+  function undo(t:Task){
+    save({jobs,tasks:tasks.map(x=>x.id===t.id?{...x,done:t.done}:x)})
+    notify({text:'Modification annulée'})
+  }
   const [temporary,warn] = useState(false)
   const [target,setTarget] = useState<Offer|null>(null)
   const opportunities=route==='#offres'||route==='#smart-cv'
@@ -83,6 +96,7 @@ export function Workspace({route}:{route:string}){
   function follow(o:Offer){
     if(tracked(o)||!allOffers.some(x=>x.id===o.id))return
     const job=fromOffer(o)
+    notify({text:'Candidature ajoutée au suivi'})
     save({jobs:[job,...jobs],tasks:[{id:uuid(),job:job.id,title:'Finaliser ma candidature',due:today(),done:false},...tasks]})
     filterBy('active')
     search('')
@@ -93,6 +107,8 @@ export function Workspace({route}:{route:string}){
     try {sessionStorage.setItem(storage,JSON.stringify({jobs,tasks}))} catch {warn(true)}
   },[jobs,tasks])
   useEffect(()=>{
+    if(route==='#actions')completed(false)
+    notify(null)
     document.title=current.name+' · CandiTrack'
     edit(null)
     return ()=>{document.title='CandiTrack · Projet étudiant'}
@@ -124,14 +140,14 @@ export function Workspace({route}:{route:string}){
       save({jobs,tasks:tasks.some(x=>x.id===t.id)?tasks.map(x=>x.id===t.id?t:x):[t,...tasks]})
       completed(t.done)
     }else {save(examples());addOffers([]);try{sessionStorage.removeItem('ct:offers:v2')}catch{warn(true)}setTarget(null);location.hash='espace'}
-    filterBy('active')
-    search('')
+    notify({text:modal.type==='job'?'Candidature mise à jour':modal.type==='task'?'Action enregistrée':'Démo réinitialisée'})
+    if(modal.type==='job'){filterBy(modal.job.stage===5?'all':'active');search('')}
     close()
   }
   const taskRows = (items:Task[])=>items.length?items.map(t=>{
     const job=jobs.find(j=>j.id===t.job)!
     return <div key={t.id} className={'task-line '+(t.done?'finished':'')}>
-      <input type="checkbox" checked={t.done} aria-label={t.title} onChange={()=>save({jobs,tasks:tasks.map(x=>x.id===t.id?{...x,done:!x.done}:x)})}/>
+      <input type="checkbox" checked={t.done} aria-label={t.title} onChange={()=>toggle(t)}/>
       <button onClick={()=>edit({type:'task',task:t})}>
         <strong>{t.title}</strong><small>{job.company} <span>·</span> <time className={t.due<=today()&&!t.done?'urgent':''}>{pretty(t.due)}</time></small>
       </button>
@@ -149,27 +165,28 @@ export function Workspace({route}:{route:string}){
   return <div className="workspace">
     <aside className="rail">
       <a className="brand flex items-center" href="#"><img alt="" src={mark}/>CandiTrack</a>
-      <nav aria-label="Espace candidat">{routes.map(r=><a key={r.path} href={r.path} aria-current={r===current?'page':undefined}>
-        <r.icon size={19}/><span>{r.name}</span>{r.path==='#actions'&&pending.length>0&&<b>{pending.length}</b>}
+      <nav aria-label="Espace candidat">{routes.map(r=><a key={r.path} href={r.path} aria-label={r.name} onClick={()=>{if(r===current)window.scrollTo(0,0)}} aria-current={r===current?'page':undefined}>
+        <r.icon size={19}/><span className="full-label">{r.name}</span><span className="short-label" aria-hidden="true">{r.short}</span>{r.path==='#actions'&&pending.length>0&&<b>{pending.length}</b>}
       </a>)}</nav>
       <div className="rail-end">
         <button onClick={()=>edit({type:'reset'})}><RotateCcw size={16}/>Réinitialiser la démo</button>
         <a href="#"><LogOut size={17}/>Retour au site</a>
       </div>
     </aside>
-    <div className="desk">
+    <div className="desk" role="main">
       <div className="desk-top">
         <span className="profile"><b>CM</b><span>Camille Martin<small>Profil de démonstration</small></span></span>
         <span className="today"><CalendarDays size={16}/>{new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
       </div>
       {opportunities ? <Opportunities route={route} initial={target} catalog={allOffers} remember={remember} tracked={tracked} follow={follow} resetFilter={()=>{filterBy('all');search('')}}/> : <>
-      <div className="intro">
+      <div key={route} className={home?'intro welcome':'intro'}>
+        {home&&<Panorama/>}
         <div><h1>{home?'Bonjour, Camille !':current.name}</h1>
-          <p>{home?(dueCount?'Vous avez '+dueCount+(dueCount===1?' action':' actions')+' à traiter aujourd’hui.':'Vous êtes à jour pour aujourd’hui.') :
+          <p>{home?(dueCount?dueCount+(dueCount===1?' action à traiter':' actions à traiter')+' aujourd’hui.':'Vous êtes à jour pour aujourd’hui.') :
             list?'Suivez chaque candidature et préparez la prochaine étape.':actions?'Vos tâches, par ordre d’échéance.':'Pour programmer un rendez-vous, passez la candidature au statut « Entretien ».'}</p>
         </div>
         {actions&&active.length>0&&<button className="primary" onClick={()=>openTask()}><Plus size={19}/>Nouvelle action</button>}
-        {(home||list)&&<a className="outline-btn" href="#offres"><SearchCheck size={17}/>Voir les offres</a>}
+        {(home||list)&&<a className="primary" href="#offres">Voir les offres <ArrowRight size={17}/></a>}
         {route==='#entretiens'&&<a className="outline-btn" href="#candidatures">Gérer depuis mes candidatures</a>}
       </div>
       {home && <div className="totals">
@@ -177,24 +194,29 @@ export function Workspace({route}:{route:string}){
           {to:'#candidatures',icon:Send,n:active.length,label:'Candidatures en cours'},
           {to:'#actions',icon:ListChecks,n:pending.length,label:'Actions à faire'},
           {to:'#entretiens',icon:Video,n:upcoming.length,label:'Entretiens à venir'},
-        ].map(t=><a href={t.to} key={t.to}><span><t.icon size={23}/></span><div><b>{t.n}</b><small>{t.label}</small></div><ChevronRight size={17}/></a>)}
+        ].map(t=><a href={t.to} key={t.to} onClick={()=>{filterBy('active');search('')}}><span><t.icon size={23}/></span><div><b key={t.n}>{t.n}</b><small>{t.label}</small></div><ChevronRight size={17}/></a>)}
       </div>}
-      <div className={home?'board':'board solo'}>
+      <div key={'board'+route} className={home?'board':'board solo'}>
         {(home||list)&&<section className="panel applications">
-          <div className="panel-title"><h2>{home?'Candidatures en cours':'Mes candidatures'}</h2>{home&&<a href="#candidatures">Tout voir <ArrowRight size={15}/></a>}</div>
+          <div className="panel-title"><h2>{home?'Candidatures en cours':'Mes candidatures'}</h2>{home&&<a href="#candidatures" onClick={()=>{filterBy('active');search('')}}>Tout voir <ArrowRight size={15}/></a>}</div>
           {list&&<div className="filterbar">
             <label><Search size={17}/><input aria-label="Rechercher" type="search" value={query} onChange={e=>search(e.target.value)} placeholder="Poste, entreprise, ville…"/></label>
             <select aria-label="Filtrer par statut" value={filter} onChange={e=>filterBy(e.target.value)}><option value="active">En cours</option><option value="all">Tous les statuts</option>{stages.map((s,i)=><option key={s} value={i}>{s}</option>)}</select>
           </div>}
           {shown.map(j=><button key={j.id} className="job-line" onClick={()=>openJob(j)}>
-            <Logo job={j}/><span><strong>{j.position}</strong><small>{j.company}{j.city?' · '+j.city:''}</small></span>
+            <Company offer={j.offer}/><span><strong>{j.position}</strong><small>{j.company}{j.city?' · '+j.city:''}</small></span>
             <Badge stage={j.stage}/>{list&&<time>{pretty(j.date)}</time>}<ChevronRight size={17}/>
           </button>)}
-          {!shown.length&&<p className="empty">Aucune candidature à afficher.</p>}
+          {!shown.length&&<div className="empty">Aucune candidature à afficher. {list&&(query||filter!=='all')?
+            <button className="example" onClick={()=>{filterBy('all');search('')}}>Tout afficher</button>:<a className="example" href="#offres">Voir les offres</a>}</div>}
         </section>}
         <div className="sidepanels">
           {(home||actions)&&<section className="panel">
             <div className="panel-title"><h2>Mes actions</h2>{home?<a href="#actions">Tout voir <ArrowRight size={15}/></a>:null}</div>
+            {home&&ordered.length>0&&<div className="day-progress">
+              <span>Actions terminées</span><span>{ordered.length-pending.length} sur {ordered.length}</span>
+              <div><i style={{width:100*(1-pending.length/ordered.length)+'%'}}/></div>
+            </div>}
             {actions&&<div className="tabs"><button aria-pressed={!done} onClick={()=>completed(false)}>À faire ({pending.length})</button><button aria-pressed={done} onClick={()=>completed(true)}>Terminées ({ordered.length-pending.length})</button></div>}
             {taskRows(home?pending.slice(0,3):ordered.filter(t=>t.done===done))}
           </section>}
@@ -206,13 +228,18 @@ export function Workspace({route}:{route:string}){
         </div>
       </div>
       </>}
-      <p className="session-note">{temporary?'Les modifications seront perdues au rechargement.':'Les candidatures restent dans cet onglet. Le CV est effacé en quittant l’outil ou en rechargeant la page.'}</p>
+      <p className="session-note">{temporary?'Les modifications seront perdues au rechargement.':'Démo locale · Vos candidatures restent dans cet onglet. Téléchargez votre CV avant de quitter Smart CV.'}</p>
       <div className="mobile-tools"><button onClick={()=>edit({type:'reset'})}>Réinitialiser la démo</button><a href="#">Retour au site</a></div>
     </div>
+    <div className="feedback" role="status">{notice&&<div key={notice.text}>
+      <Check size={18}/>{notice.text}
+      {notice.undo&&<button onClick={()=>undo(notice.undo!)}>Annuler</button>}
+      <button onClick={()=>notify(null)} aria-label="Fermer la notification"><X size={15}/></button>
+    </div>}</div>
     {modal&&<Pop close={close} title={selected?'Ma candidature':task?(tasks.some(t=>t.id===task.id)?'Modifier l’action':'Nouvelle action'):'Réinitialiser la démo ?'}>
       <form onSubmit={submit}>
         {selected ? <>
-          <div className="job-origin"><Logo job={selected}/><div><strong>{selected.offer.position}</strong><small>{selected.offer.company} · {selected.offer.city}</small></div></div>
+          <div className="job-origin"><Company offer={selected.offer}/><div><strong>{selected.offer.position}</strong><small>{selected.offer.company} · {selected.offer.city}</small></div></div>
           <div className="origin-links">{['offres','smart-cv'].map(path=><button type="button" className="outline-btn" key={path} onClick={()=>{
             setTarget(selected.offer);close();location.hash=path
           }}>{path==='offres'?'Voir l’offre':<><Sparkles size={16}/>Adapter mon CV</>}</button>)}</div>

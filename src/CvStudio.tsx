@@ -13,6 +13,7 @@ const fields:[keyof Resume,string,number][]=[
 ]
 type Props={source:string,offer:Offer,back:()=>void,track:ReactNode}
 export function CvStudio({source,offer,back,track}:Props){
+  const [editing,edit]=useState(false)
   const [analysis]=useState(()=>generate(source,offer))
   const [cv,set]=useState(analysis.cv)
   const [layout,design]=useState<Layout>(analysis.layout)
@@ -72,7 +73,11 @@ export function CvStudio({source,offer,back,track}:Props){
         <h1>Smart CV</h1><p>{offer.position} · {offer.company}</p></div>
       <span className="engine"><ShieldCheck size={17}/> Analyse locale</span>
     </div>
-    <div className="studio-grid">
+    <div className="mobile-preview" role="group" aria-label="Affichage du CV">
+      <button aria-pressed={!editing} onClick={()=>edit(false)}>Aperçu et PDF</button>
+      <button aria-pressed={editing} onClick={()=>edit(true)}>Modifier le CV</button>
+    </div>
+    <div className="studio-grid" data-editing={editing}>
       <section className="controls">
         <div className="panel results">
           <h2><Sparkles size={18}/>{analysis.domain}</h2>
@@ -95,6 +100,7 @@ export function CvStudio({source,offer,back,track}:Props){
             </>}
           </details>)}
         </div>
+        <button className="outline-btn show-preview" onClick={()=>{edit(false);window.scrollTo(0,0)}}>Voir le résultat <ChevronRight size={16}/></button>
         {track}
       </section>
       <section className="paper-view">
@@ -117,5 +123,6 @@ export function CvStudio({source,offer,back,track}:Props){
         </div>
       </section>
     </div>
+    {!editing&&<div className="preview-track">{track}</div>}
   </div>
 }

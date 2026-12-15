@@ -13,7 +13,29 @@
 > **Accès réservé à l’équipe**
 > Connectez-vous à GitHub avec un compte qui a accès au dépôt. Dans [Compilation privée](https://github.com/Vinc3e/canditrack-landing/actions/workflows/build.yml), ouvrez la dernière exécution réussie de la branche `main`. Sous **Artifacts**, téléchargez **CandiTrack-demo**, décompressez l’archive et ouvrez **CandiTrack.html** dans votre navigateur. GitHub Pages est désactivé.
 
-![Smart CV avec les compétences repérées, les rubriques modifiables et le PDF technique](docs/smart-cv.png)
+![Accueil de Camille avec les actions du jour, les candidatures en cours et le prochain entretien](docs/espace.png)
+
+## Se repérer dans l’espace candidat
+
+Sur ordinateur, le menu reste à gauche. Sur mobile, six raccourcis restent accessibles en bas de l’écran. Les actions à faire et le prochain rendez-vous apparaissent avant la liste des candidatures.
+
+| Sur mobile | Ce que vous pouvez faire |
+| --- | --- |
+| **Accueil** | Voir les priorités du jour et ouvrir une liste en touchant son compteur. |
+| **Offres** | Rechercher un poste, filtrer le mode de travail et masquer les annonces déjà suivies. |
+| **CV** | Choisir une offre, importer un CV et passer de **Modifier le CV** à **Aperçu et PDF**. |
+| **Suivi** | Changer un statut, noter un échange ou retrouver l’annonce d’origine. |
+| **Actions** | Cocher une tâche ou utiliser **Annuler** juste après. Pour la rouvrir plus tard, décochez-la dans **Terminées**. |
+| **Agenda** | Consulter les entretiens à venir et retrouver les rendez-vous passés. |
+
+Les animations de l’avion, des panneaux et des compteurs suivent la préférence de réduction des mouvements de l’appareil.
+
+<details>
+<summary><strong>Voir la recherche d’offres</strong></summary>
+
+![Catalogue et annonce sélectionnée avec les missions et les compétences demandées](docs/offres.png)
+
+</details>
 
 ## Essayer avec un CV fictif
 
@@ -23,6 +45,8 @@
 4. Cliquez sur **Ajouter à mes candidatures**. Une action de suivi apparaît dans le tableau de bord. Pour prévoir un entretien, ouvrez la candidature, sélectionnez le statut **Entretien** et renseignez le créneau.
 
 Les neuf annonces de départ et le profil de Camille sont fictifs. Vous pouvez aussi importer une annonce. Elle rejoint le catalogue de l’onglet et devient la source de sa candidature. Le poste, l’entreprise et la ville restent ceux de l’offre. Une offre ne peut être suivie qu’une fois.
+
+![Smart CV avec les compétences repérées, les rubriques modifiables et le PDF technique](docs/smart-cv.png)
 
 ## Trois présentations PDF
 
@@ -46,9 +70,7 @@ La présentation proposée reste modifiable. L’aperçu affiche les pages du PD
 Le classifieur est un petit modèle spécialisé. La rédaction libre dépend du modèle du navigateur. Les documents complexes, les acronymes et les formulations négatives peuvent provoquer des erreurs. Vérifiez le nom en première ligne, les dates, les compétences et les séparations entre projets avant l’export. Une ligne vide délimite deux expériences.
 
 <details>
-<summary><strong>Tableau de bord et stockage</strong></summary>
-
-![Vue des candidatures, des tâches et du prochain entretien](docs/espace.png)
+<summary><strong>Confidentialité et stockage local</strong></summary>
 
 L’**espace candidat** est une simulation sans compte. Les offres importées, les candidatures, les tâches et les notes restent dans le stockage de session de l’onglet. **Réinitialiser la démo** recharge les exemples.
 
@@ -77,6 +99,7 @@ Le fichier autonome peut être ouvert par double-clic. La démo fonctionne sans 
 
 ### Repères dans le code
 
+- [Flight.tsx](src/Flight.tsx) dessine l’avion et le paysage. [interface.css](src/interface.css) gère les animations, la barre de navigation mobile et les adaptations aux petits écrans.
 - [Workspace.tsx](src/Workspace.tsx) gère les candidatures, actions et entretiens.
 - [Opportunities.tsx](src/Opportunities.tsx) relie les offres au parcours Smart CV.
 - [localModel.ts](src/localModel.ts) contient les exemples d’apprentissage, le classement et la rédaction.

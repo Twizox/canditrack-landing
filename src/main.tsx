@@ -8,6 +8,7 @@ import './styles.css'
 import mark from './mark.svg'
 import Flight from './Flight'
 import { Workspace, routes } from './Workspace'
+import './interface.css'
 import protocol from './protocol.json'
 import config from './validation.json'
 
@@ -29,9 +30,9 @@ function previousVisit(){
   return {id:'',answer:''}
 }
 const benefits = [
-  { icon: Sparkles, name: 'Personnaliser', text: 'Avec Smart CV, mettez en avant les compétences que vous avez et que l’offre demande.' },
-  { icon: FolderOpen, name: 'Organiser', text: 'Retrouvez chaque candidature, le CV envoyé et vos échanges au même endroit.' },
-  { icon: BellRing, name: 'Progresser', text: 'Repérez les entreprises à relancer et la prochaine étape pour chaque candidature.' },
+  { icon: Sparkles, name: 'Adapter mon CV', text: 'Mettez en avant les compétences de votre CV qui correspondent au poste.' },
+  { icon: FolderOpen, name: 'Suivre mes candidatures', text: 'Retrouvez l’offre, vos notes et le statut de chaque candidature.' },
+  { icon: BellRing, name: 'Prévoir mes relances', text: 'Fixez une date pour chaque action et repérez vos prochains entretiens.' },
 ]
 
 async function post(path: string, data: object) {
@@ -75,7 +76,7 @@ function Signup({id, answer, close}: {id:string,answer:string,close:()=>void}) {
       <p>{live ? 'Votre demande a bien été prise en compte.' : localTest ? 'Simulation enregistrée localement.' : 'Aucune donnée n’a été envoyée. La liste d’attente est encore fermée.'}</p>
     </div> :
     <form onSubmit={submit}>
-      <h2>Liste d’attente</h2>
+      <p className="step">Étape 2 sur 2</p><h2>Liste d’attente</h2>
       {!live && <p className="demo">Simulation uniquement. Utilisez une adresse fictive.</p>}
       <p className="recap"><Check size={18}/><span>{first.title} <strong>{answer}</strong></span></p>
       {others.map((q,i)=><label key={q.title}>{q.title}
@@ -149,7 +150,7 @@ function Landing(){
           <div className="eyebrow"><span/> {seen?'Recherche d’alternance':'Projet étudiant'}</div>
           {seen ? <>
             <h1 ref={title} tabIndex={-1}>Moins de temps à préparer vos candidatures, <em>plus de temps pour trouver votre alternance.</em></h1>
-            <p className="lead">Un assistant intelligent pour aider les étudiants à adapter leur CV à chaque offre, organiser leurs candidatures et savoir qui relancer.</p>
+            <p className="lead">Adaptez votre CV à chaque offre, suivez vos candidatures et retrouvez les entreprises à relancer.</p>
             <button type="button" className="primary" onClick={join}>Rejoindre la liste d’attente <ArrowRight size={21}/></button>
           </> : <>
             <h1>{first.title.slice(0,first.title.indexOf('30 derniers'))}<em>30 derniers jours&nbsp;?</em></h1>
@@ -181,7 +182,7 @@ function Landing(){
       {opened && (answer ? <Signup id={visitor.current} answer={answer} close={()=>dialog.current?.close()}/> :
         <div>
           <button className="close" type="button" aria-label="Fermer" onClick={()=>dialog.current?.close()}><X size={21}/></button>
-          <h2>{first.title}</h2>
+          <p className="step">Étape 1 sur 2</p><h2>{first.title}</h2>
           <div className="flex gap-3 choices">{first.answers.map(value=>
             <button type="button" key={value} className={value==='Oui'?'primary':'secondary'} onClick={()=>choose(value)}>{value}</button>
           )}</div>

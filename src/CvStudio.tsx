@@ -245,6 +245,9 @@ export function CvStudio({ source, offer, back, track }: Props) {
             onClick={() => {
               edit(false)
               window.scrollTo(0, 0)
+              requestAnimationFrame(() =>
+                document.querySelector<HTMLButtonElement>('.mobile-preview button')?.focus(),
+              )
             }}
           >
             Voir le résultat <ChevronRight size={16} aria-hidden="true" />
@@ -269,14 +272,18 @@ export function CvStudio({ source, offer, back, track }: Props) {
             ))}
           </div>
           <div className="sheet-wrap">
-            <div className="sheet" ref={container} hidden={error} />
+            <div className="sheet" ref={container} hidden={error} aria-hidden="true" />
             {error ? (
               <p role="alert">
                 Impossible d’afficher l’aperçu sur ce navigateur. Le téléchargement PDF reste
                 disponible.
               </p>
             ) : (
-              (loading || printed !== cv) && <span className="rendering">Mise à jour…</span>
+              (loading || printed !== cv) && (
+                <span role="status" className="rendering">
+                  Mise à jour…
+                </span>
+              )
             )}
             {pages > 1 && (
               <div className="pager">
@@ -302,6 +309,18 @@ export function CvStudio({ source, offer, back, track }: Props) {
               </div>
             )}
           </div>
+          <details className="cv-text">
+            <summary>Lire le CV en texte</summary>
+            {fields.map(
+              ([id, label]) =>
+                cv[id].trim() && (
+                  <div key={id}>
+                    <strong>{label}</strong>
+                    <p>{cv[id]}</p>
+                  </div>
+                ),
+            )}
+          </details>
           <div className="export-bar">
             <label>
               <input

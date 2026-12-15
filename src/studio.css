@@ -313,6 +313,31 @@
   color: var(--ct-ink);
 }
 
+.cv-text {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--ct-border-subtle);
+  background: var(--ct-paper);
+  max-width: none;
+}
+
+.cv-text summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ct-forest);
+}
+
+.cv-text div {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.cv-text p {
+  margin: 4px 0 0;
+  white-space: pre-line;
+  color: var(--ct-ink-secondary);
+}
+
 .export-bar {
   padding: 18px 20px;
   justify-content: space-between;

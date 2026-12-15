@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, ChevronRight, LayoutDashboard, LogOut, Pencil, Plus, Search, X, Clock3, ListChecks, RotateCcw, Send, Video } from 'lucide-react'
+import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, ChevronRight, Clock3, LayoutDashboard, ListChecks, LogOut, Pencil, Plus, RotateCcw, Search, SearchCheck, Send, Sparkles, Video, X } from 'lucide-react'
 import { Company } from './Company'
 import { Panorama } from './Flight'
 import mark from './mark.svg'
 import './workspace.css'
-import { SearchCheck, Sparkles } from 'lucide-react'
 import { Opportunities } from './Opportunities'
 import { examples as catalog, type Offer } from './offers'
 

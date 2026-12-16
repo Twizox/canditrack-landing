@@ -17,15 +17,14 @@ import { isExample, normalize, parseSkills, sample, type Offer } from './offers'
 import { Company } from './Company'
 import './opportunities.css'
 
-const CvStudio = lazy(() =>
-  import('./CvStudio').then(m => ({ default: m.CvStudio })),
-)
+const CvStudio = lazy(() => import('./CvStudio').then((m) => ({ default: m.CvStudio })))
 
 type Props = {
   route: string
   tracked: (o: Offer) => boolean
   follow: (o: Offer) => void
   initial: Offer | null
+  connected?: boolean
   catalog: Offer[]
   remember: (o: Offer) => void
   resetFilter: () => void
@@ -94,6 +93,7 @@ export function Opportunities({
   follow,
   initial,
   catalog,
+  connected,
   remember,
   resetFilter,
 }: Props) {
@@ -111,21 +111,17 @@ export function Opportunities({
   useEffect(() => {
     if (!smart) return
     const timeout = setTimeout(() => {
-      import('./cvFiles')
-        .then(m => m.loadPDF())
-        .catch(() => {})
+      import('./cvFiles').then((m) => m.loadPDF()).catch(() => {})
     }, 400)
     return () => clearTimeout(timeout)
   }, [smart])
   const offers = catalog.filter(
-    o =>
+    (o) =>
       (!available || !tracked(o)) &&
       (!mode || o.mode === mode) &&
-      normalize([o.company, o.position, o.city, ...o.skills].join(' ')).includes(
-        normalize(search),
-      ),
+      normalize([o.company, o.position, o.city, ...o.skills].join(' ')).includes(normalize(search)),
   )
-  const selected = smart || editing ? choice : (offers.find(o => o.id === choice.id) ?? offers[0])
+  const selected = smart || editing ? choice : (offers.find((o) => o.id === choice.id) ?? offers[0])
 
   function adapt(o: Offer) {
     choose(o)
@@ -136,6 +132,7 @@ export function Opportunities({
   }
 
   function importOffer() {
+    if (connected) return
     const candidate = {
       ...custom,
       id: crypto.randomUUID(),
@@ -145,7 +142,7 @@ export function Opportunities({
       skills: parseSkills(custom.description + ' ' + custom.position),
     }
     const existing = catalog.find(
-      o =>
+      (o) =>
         o.company === candidate.company &&
         o.position === candidate.position &&
         o.description === candidate.description,
@@ -192,7 +189,7 @@ export function Opportunities({
             <input
               maxLength={90}
               value={custom[field]}
-              onChange={e => setCustom({ ...custom, [field]: e.target.value })}
+              onChange={(e) => setCustom({ ...custom, [field]: e.target.value })}
             />
           </label>
         ))}
@@ -204,12 +201,12 @@ export function Opportunities({
           maxLength={20000}
           placeholder="Collez les missions et les compétences demandées…"
           value={custom.description}
-          onChange={e => setCustom({ ...custom, description: e.target.value })}
+          onChange={(e) => setCustom({ ...custom, description: e.target.value })}
         />
       </label>
       <UploadField
         label="Importer une annonce"
-        receive={description => setCustom(o => ({ ...o, description }))}
+        receive={(description) => setCustom((o) => ({ ...o, description }))}
       />
       <button
         type="button"
@@ -228,9 +225,13 @@ export function Opportunities({
         <div className="intro">
           <div>
             <h1>Offres d’alternance</h1>
-            <p>Choisissez une annonce de démonstration ou importez la vôtre.</p>
+            <p>
+              {connected
+                ? 'Choisissez une offre publiée pour préparer votre candidature.'
+                : 'Choisissez une annonce de démonstration ou importez la vôtre.'}
+            </p>
           </div>
-          {!editing && (
+          {!connected && !editing && (
             <button type="button" className="primary" onClick={own}>
               <Plus size={18} aria-hidden="true" />
               Importer une offre
@@ -249,16 +250,16 @@ export function Opportunities({
                   type="search"
                   placeholder="Poste, mot-clé, ville…"
                   value={search}
-                  onChange={e => query(e.target.value)}
+                  onChange={(e) => query(e.target.value)}
                 />
               </label>
               <select
                 aria-label="Lieu de travail"
                 value={mode}
-                onChange={e => setMode(e.target.value)}
+                onChange={(e) => setMode(e.target.value)}
               >
                 <option value="">Tous les modes de travail</option>
-                {['Hybride', 'Sur site', 'Télétravail'].map(m => (
+                {['Hybride', 'Sur site', 'Télétravail'].map((m) => (
                   <option key={m}>{m}</option>
                 ))}
               </select>
@@ -271,7 +272,7 @@ export function Opportunities({
                 <input
                   type="checkbox"
                   checked={available}
-                  onChange={e => onlyNew(e.target.checked)}
+                  onChange={(e) => onlyNew(e.target.checked)}
                 />
                 Masquer les offres suivies
               </label>
@@ -279,7 +280,7 @@ export function Opportunities({
             {selected ? (
               <div className="vacancies">
                 <div className="offer-list">
-                  {offers.map(o => (
+                  {offers.map((o) => (
                     <button
                       type="button"
                       key={o.id}
@@ -303,7 +304,9 @@ export function Opportunities({
                           {o.city ? ' · ' + o.city : ''}
                         </small>
                         <small>
-                          {isExample(o) ? o.mode + ' · ' + o.duration : 'Offre importée'}
+                          {connected || isExample(o)
+                            ? o.mode + ' · ' + o.duration
+                            : 'Offre importée'}
                         </small>
                       </span>
                       {tracked(o) ? (
@@ -314,7 +317,12 @@ export function Opportunities({
                     </button>
                   ))}
                 </div>
-                <section key={selected.id} id="details" tabIndex={-1} className="panel offer-detail">
+                <section
+                  key={selected.id}
+                  id="details"
+                  tabIndex={-1}
+                  className="panel offer-detail"
+                >
                   <button
                     type="button"
                     className="back-results"
@@ -332,11 +340,15 @@ export function Opportunities({
                   <div className="op-row">
                     <b>{selected.company}</b>
                     <span className="demo-tag">
-                      {isExample(selected) ? 'Offre fictive' : 'Offre importée'}
+                      {connected
+                        ? 'Offre publiée'
+                        : isExample(selected)
+                          ? 'Offre fictive'
+                          : 'Offre importée'}
                     </span>
                   </div>
                   <h2>{selected.position}</h2>
-                  {isExample(selected) ? (
+                  {connected || isExample(selected) ? (
                     <div className="op-meta">
                       <span>
                         <MapPin size={16} aria-hidden="true" />
@@ -354,7 +366,7 @@ export function Opportunities({
                   <p>{selected.description}</p>
                   {selected.skills.length > 0 && <h3>Compétences recherchées</h3>}
                   <div className="skill-tags">
-                    {selected.skills.map(s => (
+                    {selected.skills.map((s) => (
                       <span key={s}>{s}</span>
                     ))}
                   </div>
@@ -437,7 +449,7 @@ export function Opportunities({
                 rows={7}
                 maxLength={40000}
                 placeholder="Collez votre CV ici, avec votre nom sur la première ligne."
-                onChange={e => setCV(e.target.value)}
+                onChange={(e) => setCV(e.target.value)}
               />
             </label>
             <button
@@ -455,7 +467,7 @@ export function Opportunities({
           </section>
           <aside className="panel offer-detail target-offer" aria-label="Offre ciblée">
             <span className="demo-tag">
-              {isExample(choice) ? 'Offre fictive' : 'Offre importée'}
+              {connected ? 'Offre publiée' : isExample(choice) ? 'Offre fictive' : 'Offre importée'}
             </span>
             <h2>{choice.position}</h2>
             <p>
@@ -470,18 +482,20 @@ export function Opportunities({
               Choisir une offre
               <select
                 value={choice.id}
-                onChange={e => choose(catalog.find(o => o.id === e.target.value)!)}
+                onChange={(e) => choose(catalog.find((o) => o.id === e.target.value)!)}
               >
-                {catalog.map(o => (
+                {catalog.map((o) => (
                   <option value={o.id} key={o.id}>
                     {o.company} · {o.position}
                   </option>
                 ))}
               </select>
             </label>
-            <button type="button" className="example" onClick={own}>
-              Importer une autre offre
-            </button>
+            {!connected && (
+              <button type="button" className="example" onClick={own}>
+                Importer une autre offre
+              </button>
+            )}
             <div className="op-buttons">{track(choice)}</div>
           </aside>
         </div>

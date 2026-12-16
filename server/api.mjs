@@ -1,9 +1,28 @@
 import { createServer } from 'node:http'
 import { db, test } from './db.mjs'
+import { vault } from './vault.mjs'
+import { randomBytes } from 'node:crypto'
 import c from '../src/validation.json' with { type: 'json' }
 import p from '../src/protocol.json' with { type: 'json' }
 
 if (!test) await import('./release.mjs')
+const { index, seal } = vault(
+  process.env.CT_MASTER_KEY ?? (test ? randomBytes(32).toString('hex') : undefined),
+)
+if (db.prepare("SELECT 1 FROM signups WHERE email NOT LIKE 'v1:%' LIMIT 1").get())
+  throw Error('Ancienne base détectée. Migrer les inscriptions avant toute reprise.')
+db.exec(
+  'CREATE TABLE IF NOT EXISTS campaign_key (id INTEGER PRIMARY KEY, check_value TEXT NOT NULL) STRICT',
+)
+if (!test) {
+  db.prepare('INSERT OR IGNORE INTO campaign_key VALUES(1,?)').run(index('verification'))
+  if (
+    db.prepare('SELECT check_value FROM campaign_key WHERE id=1').get().check_value !==
+    index('verification')
+  )
+    throw Error('Clé de campagne invalide')
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS email_index ON signups(substr(email,1,67))')
 const origin = test ? 'http://127.0.0.1:5175' : process.env.CT_ORIGIN || 'https://vinc3e.github.io'
 if (!test && (new URL(origin).protocol !== 'https:' || new URL(origin).origin !== origin)) {
   throw Error('CT_ORIGIN doit être une origine HTTPS sans chemin, par exemple https://exemple.fr')
@@ -66,7 +85,10 @@ const server = createServer(async (req, res) => {
   if (req.headers['content-type'] !== 'application/json') return reply(415)
 
   const now = Date.now()
-  if (!test && !(Number.isFinite(startMs) && Number.isFinite(endMs) && now >= startMs && now < endMs)) {
+  if (
+    !test &&
+    !(Number.isFinite(startMs) && Number.isFinite(endMs) && now >= startMs && now < endMs)
+  ) {
     return reply(410)
   }
 
@@ -108,7 +130,17 @@ const server = createServer(async (req, res) => {
       return reply(400)
     }
     if (test && !email.endsWith('@example.invalid')) return reply(400)
-    signup.run(id, email.toLowerCase(), data.method, data.time, Number(recontact), now)
+    const normalized = email.trim().toLowerCase()
+    const protectedEmail =
+      'v1:' + index('email:' + normalized) + ':' + seal('email:' + id, normalized)
+    signup.run(
+      id,
+      protectedEmail,
+      seal('method:' + id, data.method),
+      seal('time:' + id, data.time),
+      Number(recontact),
+      now,
+    )
     // Même réponse en cas de doublon pour préserver la confidentialité des adresses.
     reply(200)
   } catch (error) {

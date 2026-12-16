@@ -56,7 +56,7 @@ type Job = {
   offer: Offer
 }
 type Task = { id: string; job: string; title: string; due: string; done: boolean }
-type Data = { jobs: Job[]; tasks: Task[] }
+export type Data = { jobs: Job[]; tasks: Task[] }
 type Modal = { type: 'job'; job: Job } | { type: 'task'; task: Task } | { type: 'reset' }
 
 const storage = 'ct:demo:v2'
@@ -122,7 +122,7 @@ function restoreImportedOffers(): Offer[] {
 
 function examples(): Data {
   const jobs = ['design', 'cloud', 'project', 'marketing', 'rh'].map((offerId, i) => ({
-    ...fromOffer(catalog.find(o => o.id === offerId)!),
+    ...fromOffer(catalog.find((o) => o.id === offerId)!),
     id: String(i),
     stage: [3, 1, 0, 2, 3][i],
     date: today(-[6, 8, 1, 13, 5][i]),
@@ -194,8 +194,19 @@ function Badge({ stage }: { stage: number }) {
   )
 }
 
-export function Workspace({ route }: { route: string }) {
-  const [{ jobs, tasks }, save] = useState(restore)
+type MemberSpace = {
+  name: string
+  offers: Offer[]
+  data: Data
+  persist: (value: Data) => void
+  logout: () => void
+}
+export function Workspace({ route, account }: { route: string; account?: MemberSpace }) {
+  const [{ jobs, tasks }, update] = useState(() => account?.data ?? restore())
+  function save(next: Data) {
+    update(next)
+    account?.persist(next)
+  }
   const [modal, edit] = useState<Modal | null>(null)
   const [filter, filterBy] = useState('active')
   const [query, search] = useState('')
@@ -203,7 +214,7 @@ export function Workspace({ route }: { route: string }) {
   const [notice, notify] = useState<{ text: string; undo?: Task } | null>(null)
   const [temporary, warn] = useState(false)
   const [target, setTarget] = useState<Offer | null>(null)
-  const [imported, addOffers] = useState<Offer[]>(restoreImportedOffers)
+  const [imported, addOffers] = useState<Offer[]>(() => (account ? [] : restoreImportedOffers()))
 
   useEffect(() => {
     if (!notice) return
@@ -212,22 +223,25 @@ export function Workspace({ route }: { route: string }) {
   }, [notice])
 
   function toggle(t: Task) {
-    save({ jobs, tasks: tasks.map(x => (x.id === t.id ? { ...x, done: !x.done } : x)) })
+    save({ jobs, tasks: tasks.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)) })
     notify({ text: t.done ? 'Action remise à faire' : 'Action terminée', undo: t })
   }
 
   function undo(t: Task) {
-    save({ jobs, tasks: tasks.map(x => (x.id === t.id ? { ...x, done: t.done } : x)) })
+    save({ jobs, tasks: tasks.map((x) => (x.id === t.id ? { ...x, done: t.done } : x)) })
     notify({ text: 'Modification annulée' })
   }
 
   const opportunities = route === '#offres' || route === '#smart-cv'
-  const allOffers = [
-    ...new Map([...catalog, ...imported, ...jobs.map(j => j.offer)].map(o => [o.id, o])).values(),
+  const allOffers = account?.offers ?? [
+    ...new Map(
+      [...catalog, ...imported, ...jobs.map((j) => j.offer)].map((o) => [o.id, o]),
+    ).values(),
   ]
 
   function remember(o: Offer) {
-    const next = [o, ...imported.filter(x => x.id !== o.id)]
+    if (account) return
+    const next = [o, ...imported.filter((x) => x.id !== o.id)]
     addOffers(next)
     try {
       sessionStorage.setItem(offersStorage, JSON.stringify(next))
@@ -236,10 +250,10 @@ export function Workspace({ route }: { route: string }) {
     }
   }
 
-  const tracked = (o: Offer) => jobs.some(j => j.offer.id === o.id)
+  const tracked = (o: Offer) => jobs.some((j) => j.offer.id === o.id)
 
   function follow(o: Offer) {
-    if (tracked(o) || !allOffers.some(x => x.id === o.id)) return
+    if (tracked(o) || !allOffers.some((x) => x.id === o.id)) return
     const job = fromOffer(o)
     notify({ text: 'Candidature ajoutée au suivi' })
     save({
@@ -256,9 +270,10 @@ export function Workspace({ route }: { route: string }) {
   const home = route === '#espace'
   const list = route === '#candidatures'
   const actions = route === '#actions'
-  const current = routes.find(r => r.path === route) ?? routes[0]
+  const current = routes.find((r) => r.path === route) ?? routes[0]
 
   useEffect(() => {
+    if (account) return
     try {
       sessionStorage.setItem(storage, JSON.stringify({ jobs, tasks }))
     } catch {
@@ -276,20 +291,20 @@ export function Workspace({ route }: { route: string }) {
     }
   }, [route, current.name])
 
-  const active = jobs.filter(j => j.stage !== 5)
+  const active = jobs.filter((j) => j.stage !== 5)
   const meetings = active
-    .filter(j => j.stage === 3 && j.meeting)
+    .filter((j) => j.stage === 3 && j.meeting)
     .sort((a, b) => a.meeting.localeCompare(b.meeting))
-  const upcoming = meetings.filter(j => new Date(j.meeting).getTime() >= Date.now())
+  const upcoming = meetings.filter((j) => new Date(j.meeting).getTime() >= Date.now())
   const ordered = tasks
-    .filter(t => active.some(j => j.id === t.job))
+    .filter((t) => active.some((j) => j.id === t.job))
     .sort((a, b) => a.due.localeCompare(b.due))
-  const pending = ordered.filter(t => !t.done)
-  const dueCount = pending.filter(t => t.due <= today()).length
+  const pending = ordered.filter((t) => !t.done)
+  const dueCount = pending.filter((t) => t.due <= today()).length
   const shown = home
     ? active.slice(0, 5)
     : jobs.filter(
-        j =>
+        (j) =>
           (filter === 'all' ||
             (filter === 'active' ? j.stage !== 5 : String(j.stage) === filter)) &&
           [j.company, j.position, j.city]
@@ -317,15 +332,26 @@ export function Workspace({ route }: { route: string }) {
       }
       const nextTasks =
         field('next') && j.stage !== 5
-          ? [{ id: uuid(), job: j.id, title: field('next'), due: field('due') || today(), done: false }, ...tasks]
+          ? [
+              {
+                id: uuid(),
+                job: j.id,
+                title: field('next'),
+                due: field('due') || today() || today(),
+                done: false,
+              },
+              ...tasks,
+            ]
           : tasks
-      save({ jobs: jobs.map(x => (x.id === j.id ? j : x)), tasks: nextTasks })
+      save({ jobs: jobs.map((x) => (x.id === j.id ? j : x)), tasks: nextTasks })
     } else if (modal.type === 'task') {
       const t = { ...modal.task, title: field('title'), job: field('job'), due: field('due') }
       if (!t.title || !t.job) return
       save({
         jobs,
-        tasks: tasks.some(x => x.id === t.id) ? tasks.map(x => (x.id === t.id ? t : x)) : [t, ...tasks],
+        tasks: tasks.some((x) => x.id === t.id)
+          ? tasks.map((x) => (x.id === t.id ? t : x))
+          : [t, ...tasks],
       })
       completed(t.done)
     } else {
@@ -356,8 +382,8 @@ export function Workspace({ route }: { route: string }) {
 
   const taskRows = (items: Task[]) =>
     items.length ? (
-      items.map(t => {
-        const job = jobs.find(j => j.id === t.job)!
+      items.map((t) => {
+        const job = jobs.find((j) => j.id === t.job)!
         return (
           <div key={t.id} className={'task-line ' + (t.done ? 'finished' : '')}>
             <input
@@ -392,7 +418,7 @@ export function Workspace({ route }: { route: string }) {
 
   const meetingRows = (items: Job[]) =>
     items.length ? (
-      items.map(j => (
+      items.map((j) => (
         <button key={j.id} type="button" className="meeting-line" onClick={() => openJob(j)}>
           <span className="day">
             {j.meeting.slice(8, 10)}
@@ -423,7 +449,7 @@ export function Workspace({ route }: { route: string }) {
       <a
         className="skip-link"
         href="#contenu"
-        onClick={e => {
+        onClick={(e) => {
           e.preventDefault()
           const mainEl = document.getElementById('contenu')
           mainEl?.focus()
@@ -438,7 +464,7 @@ export function Workspace({ route }: { route: string }) {
           <span>CandiTrack</span>
         </a>
         <nav aria-label="Espace candidat">
-          {routes.map(r => (
+          {routes.map((r) => (
             <a
               key={r.path}
               href={r.path}
@@ -460,39 +486,67 @@ export function Workspace({ route }: { route: string }) {
           ))}
         </nav>
         <div className="rail-end">
-          <button type="button" onClick={() => edit({ type: 'reset' })}>
-            <RotateCcw size={16} aria-hidden="true" />
-            Réinitialiser la démo
-          </button>
-          <a href="#">
-            <LogOut size={17} aria-hidden="true" />
-            Retour au site
-          </a>
+          {account ? (
+            <>
+              <a href="#compte">Mon compte et avis</a>
+              <button type="button" onClick={account.logout}>
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={() => edit({ type: 'reset' })}>
+                <RotateCcw size={16} aria-hidden="true" />
+                Réinitialiser la démo
+              </button>
+              <a href="#">
+                <LogOut size={17} aria-hidden="true" />
+                Retour au site
+              </a>
+            </>
+          )}
         </div>
       </aside>
       <main className="desk" id="contenu" tabIndex={-1}>
         <div className="desk-top">
           <span className="profile">
-            <b aria-hidden="true">CM</b>
+            <b aria-hidden="true">{account?.name.slice(0, 2).toUpperCase() ?? 'CM'}</b>
             <span>
-              Camille Martin
-              <small>Profil de démonstration</small>
+              {account?.name ?? 'Camille Martin'}
+              <small>{account ? 'Étudiant' : 'Profil de démonstration'}</small>
             </span>
           </span>
-          <span className="today">
-            <CalendarDays size={16} aria-hidden="true" />
-            {new Date().toLocaleDateString('fr-FR', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            })}
-          </span>
+          {account ? (
+            <a className="account-link" href="#compte">
+              Mon compte et avis
+            </a>
+          ) : (
+            <span className="today">
+              <CalendarDays size={16} aria-hidden="true" />
+              {new Date().toLocaleDateString('fr-FR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}
+            </span>
+          )}
         </div>
-        {opportunities ? (
+        {opportunities && account && !allOffers.length ? (
+          <section className="intro">
+            <div>
+              <h1>Offres d’alternance</h1>
+              <p>
+                Aucune entreprise n’a encore publié d’offre. Revenez bientôt pour adapter votre CV
+                et commencer votre suivi.
+              </p>
+            </div>
+          </section>
+        ) : opportunities ? (
           <Opportunities
             route={route}
             initial={target}
             catalog={allOffers}
+            connected={!!account}
             remember={remember}
             tracked={tracked}
             follow={follow}
@@ -506,7 +560,7 @@ export function Workspace({ route }: { route: string }) {
             <div key={route} className={home ? 'intro welcome' : 'intro'}>
               {home && <Panorama />}
               <div>
-                <h1>{home ? 'Bonjour, Camille !' : current.name}</h1>
+                <h1>{home ? (account ? 'Mon suivi' : 'Bonjour, Camille !') : current.name}</h1>
                 <p>
                   {home
                     ? dueCount
@@ -541,10 +595,20 @@ export function Workspace({ route }: { route: string }) {
             {home && (
               <div className="totals">
                 {[
-                  { to: '#candidatures', icon: Send, n: active.length, label: 'Candidatures en cours' },
+                  {
+                    to: '#candidatures',
+                    icon: Send,
+                    n: active.length,
+                    label: 'Candidatures en cours',
+                  },
                   { to: '#actions', icon: ListChecks, n: pending.length, label: 'Actions à faire' },
-                  { to: '#entretiens', icon: Video, n: upcoming.length, label: 'Entretiens à venir' },
-                ].map(t => (
+                  {
+                    to: '#entretiens',
+                    icon: Video,
+                    n: upcoming.length,
+                    label: 'Entretiens à venir',
+                  },
+                ].map((t) => (
                   <a
                     href={t.to}
                     key={t.to}
@@ -590,14 +654,14 @@ export function Workspace({ route }: { route: string }) {
                           aria-label="Rechercher"
                           type="search"
                           value={query}
-                          onChange={e => search(e.target.value)}
+                          onChange={(e) => search(e.target.value)}
                           placeholder="Poste, entreprise, ville…"
                         />
                       </label>
                       <select
                         aria-label="Filtrer par statut"
                         value={filter}
-                        onChange={e => filterBy(e.target.value)}
+                        onChange={(e) => filterBy(e.target.value)}
                       >
                         <option value="active">En cours</option>
                         <option value="all">Tous les statuts</option>
@@ -609,8 +673,13 @@ export function Workspace({ route }: { route: string }) {
                       </select>
                     </div>
                   )}
-                  {shown.map(j => (
-                    <button key={j.id} type="button" className="job-line" onClick={() => openJob(j)}>
+                  {shown.map((j) => (
+                    <button
+                      key={j.id}
+                      type="button"
+                      className="job-line"
+                      onClick={() => openJob(j)}
+                    >
                       <Company offer={j.offer} />
                       <span>
                         <strong>{j.position}</strong>
@@ -679,7 +748,7 @@ export function Workspace({ route }: { route: string }) {
                         </button>
                       </div>
                     )}
-                    {taskRows(home ? pending.slice(0, 3) : ordered.filter(t => t.done === done))}
+                    {taskRows(home ? pending.slice(0, 3) : ordered.filter((t) => t.done === done))}
                   </section>
                 )}
                 {(home || route === '#entretiens') && (
@@ -700,7 +769,7 @@ export function Workspace({ route }: { route: string }) {
                     <div className="panel-title">
                       <h2>Passés</h2>
                     </div>
-                    {meetingRows(meetings.filter(j => !upcoming.includes(j)))}
+                    {meetingRows(meetings.filter((j) => !upcoming.includes(j)))}
                   </section>
                 )}
               </div>
@@ -708,15 +777,25 @@ export function Workspace({ route }: { route: string }) {
           </>
         )}
         <p className="session-note">
-          {temporary
-            ? 'Les modifications seront perdues au rechargement.'
-            : 'Démo locale · Vos candidatures restent dans cet onglet. Téléchargez votre CV avant de quitter Smart CV.'}
+          {account
+            ? 'Votre suivi est privé. Le contenu de votre CV reste dans votre navigateur.'
+            : temporary
+              ? 'Les modifications seront perdues au rechargement.'
+              : 'Démo locale · Vos candidatures restent dans cet onglet. Téléchargez votre CV avant de quitter Smart CV.'}
         </p>
         <div className="mobile-tools">
-          <button type="button" onClick={() => edit({ type: 'reset' })}>
-            Réinitialiser la démo
-          </button>
-          <a href="#">Retour au site</a>
+          {account ? (
+            <button type="button" onClick={account.logout}>
+              Déconnexion
+            </button>
+          ) : (
+            <>
+              <button type="button" onClick={() => edit({ type: 'reset' })}>
+                Réinitialiser la démo
+              </button>
+              <a href="#">Retour au site</a>
+            </>
+          )}
         </div>
       </main>
       <div className="feedback" role="status" aria-live="polite">
@@ -729,11 +808,7 @@ export function Workspace({ route }: { route: string }) {
                 Annuler
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => notify(null)}
-              aria-label="Fermer la notification"
-            >
+            <button type="button" onClick={() => notify(null)} aria-label="Fermer la notification">
               <X size={15} aria-hidden="true" />
             </button>
           </div>
@@ -746,7 +821,7 @@ export function Workspace({ route }: { route: string }) {
             selected
               ? 'Ma candidature'
               : task
-                ? tasks.some(t => t.id === task.id)
+                ? tasks.some((t) => t.id === task.id)
                   ? 'Modifier l’action'
                   : 'Nouvelle action'
                 : 'Réinitialiser la démo ?'
@@ -765,7 +840,7 @@ export function Workspace({ route }: { route: string }) {
                   </div>
                 </div>
                 <div className="origin-links">
-                  {(['offres', 'smart-cv'] as const).map(path => (
+                  {(['offres', 'smart-cv'] as const).map((path) => (
                     <button
                       type="button"
                       className="outline-btn"
@@ -796,7 +871,7 @@ export function Workspace({ route }: { route: string }) {
                   <select
                     name="stage"
                     value={selected.stage}
-                    onChange={e =>
+                    onChange={(e) =>
                       edit({ type: 'job', job: { ...selected, stage: Number(e.target.value) } })
                     }
                   >
@@ -835,8 +910,8 @@ export function Workspace({ route }: { route: string }) {
                       </label>
                     </div>
                     {pending
-                      .filter(t => t.job === selected.id)
-                      .map(t => (
+                      .filter((t) => t.job === selected.id)
+                      .map((t) => (
                         <p key={t.id} className="linked">
                           <ListChecks size={15} aria-hidden="true" />
                           {t.title} · {pretty(t.due)}
@@ -864,7 +939,7 @@ export function Workspace({ route }: { route: string }) {
                 <label>
                   Candidature
                   <select name="job" defaultValue={task.job}>
-                    {active.map(j => (
+                    {active.map((j) => (
                       <option key={j.id} value={j.id}>
                         {j.company} · {j.position}
                       </option>

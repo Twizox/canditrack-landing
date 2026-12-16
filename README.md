@@ -13,6 +13,17 @@ De l’offre d’alternance au CV personnalisé, puis au suivi des relances.
 
 ## Portail avec comptes
 
+### Hébergement gratuit de test sur Render et Turso
+
+Le fichier [render.yaml](render.yaml) décrit un service Node gratuit à Francfort. Le lancement manuel utilise `npm ci --include=dev && npm run build:portal` puis `node server/render.mjs`, avec Node 24. Désactiver les déploiements automatiques et choisir `/healthz` pour la vérification.
+
+- Garder `CT_PORTAL_APPROVED=no` et laisser `CT_MODE` absent. Le serveur teste la connexion avec `SELECT 1`. Seul `GET /healthz` répond avec un succès. Les autres chemins renvoient 503, sans inscription ni mesure.
+- Dans Render uniquement, définir `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN` avec un jeton limité à la base dédiée. Générer une fois `CT_MASTER_KEY` avec 32 octets aléatoires (hexadécimal ou base64 standard avec padding). Sauvegarder cette clé séparément avant toute utilisation. Ne jamais la régénérer lors des redéploiements.
+- L’ouverture nécessite toutes les validations de campagne, une notice dédiée aux comptes et une décision explicite. Pour ce futur premier démarrage, définir temporairement `CT_INITIAL_ADMIN` dans les secrets du service, puis le retirer après initialisation. Le serveur ne remplace jamais un administrateur existant avec cette variable. L’origine HTTPS par défaut est celle de Render.
+- Sur Render, les quotas de requêtes sont partagés tant que la provenance de l’adresse client n’est pas vérifiée. Le service peut se mettre en veille. Prévoir des tests de charge et une revue de confidentialité avant toute utilisation réelle.
+
+### Portail local
+
 Le portail se lance avec un serveur Node 24 et une base SQLite privée. La démo autonome et GitHub Pages fonctionnent séparément et restent sans collecte. Les comptes utilisent un **pseudonyme**, sans adresse électronique. Les trois questions et le calcul des visiteurs qualifiés restent propres à la campagne pédagogique.
 
 | Accès | Possibilités |

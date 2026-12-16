@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: canditrack-portal
+    runtime: node
+    region: frankfurt
+    plan: free
+    autoDeployTrigger: off
+    buildCommand: npm ci --include=dev && npm run build:portal
+    startCommand: node server/render.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: CT_PORTAL_APPROVED
+        value: "no"
+      - key: CT_MASTER_KEY
+        generateValue: true
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

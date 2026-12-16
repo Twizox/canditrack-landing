@@ -3,20 +3,70 @@ import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { accounts } from './accounts.mjs'
+import { createClient } from '@libsql/client'
+import { adaptLibsql, portalDatabase } from './portal-db.mjs'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { vault } from './vault.mjs'
 import { seedCompanies } from '../scripts/seed-companies.mjs'
 import { companies, fictive } from '../scripts/companies-sample.mjs'
 
 const secret = () => randomBytes(32).toString('hex')
-const create = () => {
+test('Turso refuse le mode test et les configurations incomplètes', async () => {
+  await assert.rejects(portalDatabase({ RENDER: 'true' }))
+  await assert.rejects(portalDatabase({ CT_MODE: 'test', TURSO_DATABASE_URL: 'libsql://db.turso.io' }))
+  await assert.rejects(portalDatabase({ TURSO_DATABASE_URL: 'libsql://example.org', TURSO_AUTH_TOKEN: secret() }))
+})
+test('libSQL conserve les comptes après fermeture et révoque les sessions', async () => {
+  // Le pilote natif peut conserver le fichier ouvert sous Windows jusqu’à la fin du processus.
+  if (!process.env.CT_LIBSQL_CHILD) {
+    const dir = mkdtempSync(join(tmpdir(), 'ct-libsql-'))
+    try {
+      execFileSync(process.execPath, ['--test', '--test-name-pattern=libSQL', fileURLToPath(import.meta.url)], {
+        env: { ...process.env, NODE_TEST_CONTEXT: undefined, CT_LIBSQL_CHILD: dir },
+      })
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+    return
+  }
+  const url = pathToFileURL(join(process.env.CT_LIBSQL_CHILD, 'test.db')).href
+  const connect = () => adaptLibsql(createClient({ url }))
+  const key = secret()
+  let db = connect()
+  try {
+    let app = await accounts(db, key)
+    const password = secret()
+    await app.provision(password)
+    const session = await app.authenticate('login', { name: 'admin', password })
+    const student = await app.authenticate('register', { name: 'test-user', password: secret() })
+    await app.visit()
+    db.close()
+    db = connect()
+    app = await accounts(db, key)
+    const state = await app.state(await app.member(session.token))
+    assert.equal(state.users.length, 2)
+    assert.equal(state.traffic.at(-1).views, 1)
+    assert.equal((await app.member(student.token)).role, 'student')
+    await app.provision(secret(), true)
+    assert.ok(!(await app.member(session.token)))
+  } finally {
+    db.close()
+  }
+})
+const create = async () => {
   const db = new DatabaseSync(':memory:')
-  return { db, app: accounts(db, secret()) }
+  return { db, app: await accounts(db, secret()) }
 }
 const fails = (status) => (error) => error.status === status
 test('import fictif réversible sur erreur et sans doublons à la seconde exécution', async () => {
   const db = new DatabaseSync(':memory:')
   const key = secret()
-  const app = accounts(db, key)
+  const app = await accounts(db, key)
   await app.provision(secret())
   const credentials = Object.fromEntries(companies.map(({ name }) => [name, secret()]))
   try {
@@ -30,7 +80,7 @@ test('import fictif réversible sur erreur et sans doublons à la seconde exécu
       name: 'etudiant-catalogue',
       password: secret(),
     })
-    const { offers } = app.perform('catalog', app.member(token), {})
+    const { offers } = await app.perform('catalog', await app.member(token), {})
     assert.equal(offers.length, 8)
     for (const { company, jobs } of companies) {
       const entries = offers.filter((o) => o.company === company)
@@ -53,27 +103,27 @@ test('chiffrement authentifié et séparation des champs', () => {
   assert.throws(() => vault(''))
 })
 test('compte créé étudiant, mot de passe non récupérable et session révocable', async () => {
-  const { db, app } = create()
+  const { db, app } = await create()
   const password = secret()
   const name = 'etudiant-test'
   await assert.rejects(app.authenticate('register', { name, password, role: 'admin' }), fails(400))
   await assert.rejects(app.authenticate('register', { name: 'admin', password }), fails(409))
   const session = await app.authenticate('register', { name, password })
-  const member = app.member(session.token)
+  const member = await app.member(session.token)
   assert.equal(member.role, 'student')
   assert.ok(!JSON.stringify(member).includes(password))
   assert.ok(!JSON.stringify(member).includes(name))
   assert.notEqual(db.prepare('SELECT token FROM sessions').get().token, session.token)
   await assert.rejects(app.authenticate('login', { name, password: secret() }), fails(401))
   const next = await app.authenticate('login', { name, password }, session.token)
-  assert.ok(!app.member(session.token))
-  app.logout(next.token)
-  assert.ok(!app.member(next.token))
-  assert.throws(() => accounts(db, secret()))
+  assert.ok(!await app.member(session.token))
+  await app.logout(next.token)
+  assert.ok(!await app.member(next.token))
+  await assert.rejects(() => accounts(db, secret()))
   db.close()
 })
 test('demande, refus, approbation, diffusion et isolation des suivis et avis', async () => {
-  const { db, app } = create()
+  const { db, app } = await create()
   const password = secret()
   await app.provision(password)
   const admin = (await app.authenticate('login', { name: 'admin', password })).token
@@ -81,8 +131,8 @@ test('demande, refus, approbation, diffusion et isolation des suivis et avis', a
     (await app.authenticate('register', { name, password: secret() })).token
   const a = await register('societe'),
     b = await register('candidat')
-  const call = (token, action, body = {}) => app.perform(action, app.member(token), body)
-  const read = (token) => app.state(app.member(token))
+  const call = async (token, action, body = {}) => await app.perform(action, await app.member(token), body)
+  const read = async (token) => await app.state(await app.member(token))
   const listing = {
     position: 'Développement web',
     city: 'Rennes',
@@ -92,23 +142,23 @@ test('demande, refus, approbation, diffusion et isolation des suivis et avis', a
     description: 'Concevoir un site avec une équipe produit.',
     company: 'usurpation',
   }
-  for (const t of [admin, a, b]) assert.throws(() => call(t, 'publish', listing), fails(403))
-  assert.throws(() => call(undefined, 'publish', listing), fails(401))
+  for (const t of [admin, a, b]) await assert.rejects(() => call(t, 'publish', listing), fails(403))
+  await assert.rejects(() => call(undefined, 'publish', listing), fails(401))
   const request = { company: 'Entreprise test', reference: 'Référence fictive' }
-  const user = call(a, 'request', request).user
+  const user = (await call(a, 'request', request)).user
   const decision = { member: user.id, request: user.request.id, approve: true }
-  assert.throws(() => call(a, 'decision', decision), fails(403))
-  assert.throws(() => call(a, 'publish', listing), fails(403))
-  call(admin, 'decision', { ...decision, approve: false })
-  assert.equal(read(a).user.role, 'student')
-  const retry = call(a, 'request', request).user
-  assert.throws(() => call(admin, 'decision', decision), fails(409))
-  call(admin, 'decision', { ...decision, request: retry.request.id })
-  assert.equal(read(a).user.role, 'company')
-  call(a, 'publish', listing)
-  const offer = read(b).offers[0]
+  await assert.rejects(() => call(a, 'decision', decision), fails(403))
+  await assert.rejects(() => call(a, 'publish', listing), fails(403))
+  await call(admin, 'decision', { ...decision, approve: false })
+  assert.equal((await read(a)).user.role, 'student')
+  const retry = (await call(a, 'request', request)).user
+  await assert.rejects(() => call(admin, 'decision', decision), fails(409))
+  await call(admin, 'decision', { ...decision, request: retry.request.id })
+  assert.equal((await read(a)).user.role, 'company')
+  await call(a, 'publish', listing)
+  const offer = (await read(b)).offers[0]
   assert.equal(offer.company, request.company)
-  assert.equal(read(b).users, undefined)
+  assert.equal((await read(b)).users, undefined)
   const job = {
     id: randomUUID(),
     date: '2026-12-16',
@@ -118,27 +168,27 @@ test('demande, refus, approbation, diffusion et isolation des suivis et avis', a
     offer,
   }
   const update = { jobs: [job], tasks: [], revision: 0 }
-  assert.throws(
+  await assert.rejects(
     () => call(b, 'workspace', { ...update, jobs: [{ ...job, offer: { id: randomUUID() } }] }),
     fails(400),
   )
-  call(b, 'workspace', update)
-  assert.throws(() => call(b, 'workspace', update), fails(409))
-  assert.equal(read(b).workspace.jobs[0].notes, job.notes)
-  assert.ok(!JSON.stringify(read(admin)).includes(job.notes))
+  await call(b, 'workspace', update)
+  await assert.rejects(() => call(b, 'workspace', update), fails(409))
+  assert.equal((await read(b)).workspace.jobs[0].notes, job.notes)
+  assert.ok(!JSON.stringify((await read(admin))).includes(job.notes))
   const comment = secret()
-  call(b, 'review', { rating: 4, comment })
-  app.visit()
-  app.visit()
-  assert.equal(read(admin).traffic.at(-1).views, 2)
-  assert.equal(read(admin).reviews[0].comment, comment)
-  assert.ok(!JSON.stringify(read(a)).includes(comment))
+  await call(b, 'review', { rating: 4, comment })
+  await app.visit()
+  await app.visit()
+  assert.equal((await read(admin)).traffic.at(-1).views, 2)
+  assert.equal((await read(admin)).reviews[0].comment, comment)
+  assert.ok(!JSON.stringify((await read(a))).includes(comment))
   const stored = JSON.stringify(db.prepare('SELECT * FROM members').all())
   for (const text of [job.notes, comment, request.reference, password])
     assert.ok(!stored.includes(text))
-  call(b, 'withdraw-review')
-  assert.equal(read(admin).reviews.length, 0)
+  await call(b, 'withdraw-review')
+  assert.equal((await read(admin)).reviews.length, 0)
   await app.provision(secret(), true)
-  assert.ok(!app.member(admin))
+  assert.ok(!await app.member(admin))
   db.close()
 })

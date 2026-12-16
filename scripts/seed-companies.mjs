@@ -20,12 +20,12 @@ export async function seedCompanies(db, app, key, credentials) {
       const { token } = await app.authenticate(exists ? 'login' : 'register', { name, password })
       const reference = 'Jeu de test local CandiTrack · Entreprise fictive · ' + name
       if (!exists) {
-        const { user } = app.perform('request', app.member(token), { company, reference })
-        app.perform('decision', admin, { member: user.id, request: user.request.id, approve: true })
+        const { user } = await app.perform('request', await app.member(token), { company, reference })
+        await app.perform('decision', admin, { member: user.id, request: user.request.id, approve: true })
         counts.companies++
       }
-      const member = app.member(token)
-      const { user, offers } = app.state(member)
+      const member = await app.member(token)
+      const { user, offers } = await app.state(member)
       if (
         user.role !== 'company' ||
         user.request?.status !== 'approved' ||
@@ -36,10 +36,10 @@ export async function seedCompanies(db, app, key, credentials) {
       for (const tuple of jobs) {
         const listing = offer(tuple)
         if (offers.some((o) => o.position === listing.position)) continue
-        app.perform('publish', member, listing)
+        await app.perform('publish', member, listing)
         counts.listings++
       }
-      app.logout(token)
+      await app.logout(token)
     }
     db.exec('COMMIT')
     return counts

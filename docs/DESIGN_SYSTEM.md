@@ -1,4 +1,14 @@
-# Design System & Motion Grammar — CandiTrack
+# Interface et animations de CandiTrack
+
+## Thèmes actuels
+
+Le bleu encre structure les titres. Le bleu cobalt identifie les actions, le turquoise souligne les repères et l’ambre signale les relances. Chaque état conserve son libellé. Les valeurs de référence sont dans [tokens.css](../src/tokens.css). Les anciens noms de variables restent compatibles avec les composants existants.
+
+Le bouton circulaire de 38 px est accessible au clavier. Son état pressé indique le mode sombre. Le système détermine le thème initial et le choix manuel est mémorisé sur cet appareil. La préférence de réduction des mouvements s’applique aux transitions, aux cartes et à l’avion. Le PDF garde ses propres couleurs.
+
+## Archives de la version verte
+
+Les choix et mesures ci-dessous concernent la version antérieure. Les rapports de contraste doivent être réévalués pour chaque thème.
 
 ## 1. Exploration et choix de la direction artistique
 

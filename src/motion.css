@@ -268,6 +268,32 @@
   }
 }
 
+@keyframes ct-orbit {
+  from { opacity: 0; transform: rotate(-65deg) scale(.65); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch svg {
+    animation: ct-orbit 320ms var(--ct-ease-spring);
+  }
+  .theme-switch, .benefits li .symbol, .study-heading a svg {
+    transition: transform 230ms var(--ct-ease-out), background-color 200ms, border-color 200ms;
+  }
+  .horizon :is(.plane, .flight-trail, .flight-spark, .flight-clouds) {
+    animation-duration: 4s;
+    animation-iteration-count: 1;
+  }
+  .study-stat {
+    animation: ct-arrive 440ms var(--ct-ease-out) 180ms backwards;
+  }
+  .study-stat:last-child { animation-delay: 270ms; }
+  @media (hover: hover) {
+    .benefits li:hover .symbol { transform: translateY(-2px) rotate(-6deg); }
+    .study-heading a:hover svg { transform: translate(2px,-2px); }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

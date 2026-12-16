@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <title>Logo CandiTrack</title>
-  <path d="M43.5 50.1A21 21 0 1 1 39.9 15.5" stroke="#145C4E" stroke-width="7.4" stroke-linecap="round"/>
-  <path d="M23 28.5 57.5 11.5 36.5 31.5Z" fill="#145C4E"/>
-  <path d="M57.5 11.5 47 39.5 38.2 33.8Z" fill="#132623"/>
-  <path d="M36.5 31.5 57.5 11.5 38.2 33.8 36.5 39.5Z" fill="#0D3E34"/>
-  <path d="M36.5 39.5 42.2 36.4 38.2 33.8Z" fill="#B34B2A"/>
+  <path d="M43.5 50.1A21 21 0 1 1 39.9 15.5" stroke="#2054d7" stroke-width="7.4" stroke-linecap="round"/>
+  <path d="M23 28.5 57.5 11.5 36.5 31.5Z" fill="#2054d7"/>
+  <path d="M57.5 11.5 47 39.5 38.2 33.8Z" fill="#0e2048"/>
+  <path d="M36.5 31.5 57.5 11.5 38.2 33.8 36.5 39.5Z" fill="#102f86"/>
+  <path d="M36.5 39.5 42.2 36.4 38.2 33.8Z" fill="#009e99"/>
 </svg>

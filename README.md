@@ -169,7 +169,7 @@ Ouvrez le chemin `/canditrack-landing/` sur le serveur indiqué.
 
 ### Repères dans le code
 
-- [tokens.css](src/tokens.css), [fonts.css](src/fonts.css) et [motion.css](src/motion.css) définissent le design system **Editorial Forest**, les polices locales latines et la grammaire de mouvement.
+- [tokens.css](src/tokens.css), [fonts.css](src/fonts.css) et [motion.css](src/motion.css) définissent la palette bleu encre et turquoise, les polices locales et les animations. Le bouton lune ou soleil permet de basculer entre les thèmes clair et sombre. Le site suit le thème du système jusqu’au premier choix, mémorisé sur cet appareil dans `ct:theme`. Les animations respectent les préférences de réduction des mouvements.
 - [mark.svg](src/mark.svg) et [Flight.tsx](src/Flight.tsx) portent l’identité visuelle, le logo et les illustrations avion/horizon.
 - [main.tsx](src/main.tsx) et [styles.css](src/styles.css) gèrent la landing page, la qualification préalable et la liste d’attente.
 - [Workspace.tsx](src/Workspace.tsx) et [workspace.css](src/workspace.css) gèrent le tableau de bord, les candidatures, actions et entretiens.

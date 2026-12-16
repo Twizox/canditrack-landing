@@ -1,61 +1,56 @@
-/* ==========================================================================
-   CandiTrack Design System — Editorial Forest
-   Direction artistique : Éditorial SaaS Premium (Encre · Forêt · Ivoire · Sauge · Terracotta)
-   Contraste : WCAG 2.2 AA/AAA vérifié sur toutes les paires texte/surface
-   ========================================================================== */
-
+/* CandiTrack — Bleu encre et turquoise */
 :root {
   /* Palette de marque */
-  --ct-ink: #132623;
-  --ct-ink-secondary: #3C524E;
-  --ct-ink-muted: #526762;
-  --ct-ink-subtle: #647772;
+  --ct-ink: #101e3b;
+  --ct-ink-secondary: #30435f;
+  --ct-ink-muted: #495e7c;
+  --ct-ink-subtle: #526580;
 
-  --ct-forest: #145C4E;
-  --ct-forest-hover: #0E463B;
-  --ct-forest-active: #0A352D;
-  --ct-forest-soft: #E3EFEA;
-  --ct-forest-tint: #EFF6F3;
+  --ct-forest: #2054d7;
+  --ct-forest-hover: #163fae;
+  --ct-forest-active: #102f86;
+  --ct-forest-soft: #e4eeff;
+  --ct-forest-tint: #f1f6ff;
 
-  --ct-sage: #CFE0D5;
-  --ct-sage-soft: #E5EFE8;
+  --ct-sage: #c4d9ff;
+  --ct-sage-soft: #e5efff;
 
-  --ct-terracotta: #B34B2A;
-  --ct-terracotta-hover: #963C1F;
-  --ct-terracotta-soft: #F9EBE5;
-  --ct-terracotta-ink: #8E371B;
+  --ct-terracotta: #00756f;
+  --ct-terracotta-hover: #005851;
+  --ct-terracotta-soft: #d7f6f2;
+  --ct-terracotta-ink: #005c58;
 
   /* Surfaces éditoriales */
-  --ct-canvas: #F6F4EE;
-  --ct-paper: #FCFBF8;
-  --ct-surface: #FFFFFF;
-  --ct-surface-subtle: #EFECE3;
-  --ct-tray: #EAE6DC;
+  --ct-canvas: #f6f9ff;
+  --ct-paper: #ffffff;
+  --ct-surface: #ffffff;
+  --ct-surface-subtle: #eaf1fb;
+  --ct-tray: #e1eaf8;
 
   /* Bordures organiques */
-  --ct-border: #DDD8CB;
-  --ct-border-subtle: #E7E3D8;
-  --ct-border-strong: #C5BFB0;
-  --ct-border-forest: #8BB8AA;
+  --ct-border: #d7e1ef;
+  --ct-border-subtle: #e1e9f6;
+  --ct-border-strong: #a7b9d1;
+  --ct-border-forest: #779ae6;
 
   /* Couleurs sémantiques métier (contraste ≥ 4.5:1 AA) */
-  --ct-status-prep-bg: #ECE9E0;
-  --ct-status-prep-fg: #445652;
-  --ct-status-sent-bg: #E6F0F8;
-  --ct-status-sent-fg: #1B4D78;
-  --ct-status-follow-bg: #FBF0DF;
-  --ct-status-follow-fg: #87430D;
-  --ct-status-interview-bg: #E2EFEA;
-  --ct-status-interview-fg: #145C4E;
-  --ct-status-offer-bg: #DCF3E8;
-  --ct-status-offer-fg: #0D5A3D;
-  --ct-status-closed-bg: #EEEDE8;
-  --ct-status-closed-fg: #536460;
+  --ct-status-prep-bg: #eaf0f9;
+  --ct-status-prep-fg: #384c69;
+  --ct-status-sent-bg: #e3edff;
+  --ct-status-sent-fg: #1746ab;
+  --ct-status-follow-bg: #fff0db;
+  --ct-status-follow-fg: #85420e;
+  --ct-status-interview-bg: #e1f5ff;
+  --ct-status-interview-fg: #105580;
+  --ct-status-offer-bg: #d9f7f1;
+  --ct-status-offer-fg: #075b54;
+  --ct-status-closed-bg: #e9edf4;
+  --ct-status-closed-fg: #434f66;
 
-  --ct-danger: #A62626;
-  --ct-danger-soft: #FCEAEA;
-  --ct-success: #0E6045;
-  --ct-success-soft: #E0F3EB;
+  --ct-danger: #a62626;
+  --ct-danger-soft: #fceaea;
+  --ct-success: #0e6045;
+  --ct-success-soft: #e0f3eb;
 
   /* Typographie */
   --ct-font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -81,15 +76,15 @@
   --ct-radius-pill: 999px;
 
   /* Élévations sobres (teintées encre, sans halo néon) */
-  --ct-shadow-xs: 0 1px 2px rgba(19, 38, 35, 0.04);
-  --ct-shadow-sm: 0 2px 8px -2px rgba(19, 38, 35, 0.06), 0 1px 2px rgba(19, 38, 35, 0.04);
-  --ct-shadow-md: 0 10px 26px -12px rgba(19, 38, 35, 0.14), 0 2px 6px -2px rgba(19, 38, 35, 0.05);
-  --ct-shadow-lg: 0 18px 44px -16px rgba(19, 38, 35, 0.2), 0 4px 12px -4px rgba(19, 38, 35, 0.08);
-  --ct-shadow-sheet: 0 8px 28px -8px rgba(19, 38, 35, 0.16), 0 1px 3px rgba(19, 38, 35, 0.08);
+  --ct-shadow-xs: 0 1px 2px rgba(15, 41, 90, 0.04);
+  --ct-shadow-sm: 0 2px 8px -2px rgba(15, 41, 90, 0.06), 0 1px 2px rgba(15, 41, 90, 0.04);
+  --ct-shadow-md: 0 10px 26px -12px rgba(15, 41, 90, 0.14), 0 2px 6px -2px rgba(15, 41, 90, 0.05);
+  --ct-shadow-lg: 0 18px 44px -16px rgba(15, 41, 90, 0.2), 0 4px 12px -4px rgba(15, 41, 90, 0.08);
+  --ct-shadow-sheet: 0 8px 28px -8px rgba(15, 41, 90, 0.16), 0 1px 3px rgba(15, 41, 90, 0.08);
 
   /* Focus accessible WCAG 2.2 */
-  --ct-focus-color: #145C4E;
-  --ct-focus-ring: 0 0 0 3px rgba(20, 92, 78, 0.22);
+  --ct-focus-color: #2054d7;
+  --ct-focus-ring: 0 0 0 3px rgba(32, 84, 215, 0.22);
 
   /* Grammaire de mouvement */
   --ct-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -147,4 +142,49 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ct-ink: #eef5ff;
+  --ct-ink-secondary: #cedbf1;
+  --ct-ink-muted: #afc1dc;
+  --ct-ink-subtle: #a5b9d7;
+  --ct-forest: #94bcff;
+  --ct-forest-hover: #b6d3ff;
+  --ct-forest-active: #d9e8ff;
+  --ct-forest-soft: #203964;
+  --ct-forest-tint: #172c4d;
+  --ct-sage: #35517a;
+  --ct-sage-soft: #182d4c;
+  --ct-terracotta: #5be4d0;
+  --ct-terracotta-hover: #8ffaea;
+  --ct-terracotta-soft: #123d41;
+  --ct-terracotta-ink: #90f4e3;
+  --ct-canvas: #0b1325;
+  --ct-paper: #111e35;
+  --ct-surface: #15243e;
+  --ct-surface-subtle: #1c2d48;
+  --ct-tray: #213553;
+  --ct-border: #304767;
+  --ct-border-subtle: #263953;
+  --ct-border-strong: #607899;
+  --ct-border-forest: #567cbb;
+  --ct-status-prep-bg: #293a56;
+  --ct-status-prep-fg: #d2e3ff;
+  --ct-status-sent-bg: #1e3b6d;
+  --ct-status-sent-fg: #b9d6ff;
+  --ct-status-follow-bg: #482e18;
+  --ct-status-follow-fg: #ffd7a2;
+  --ct-status-interview-bg: #193e58;
+  --ct-status-interview-fg: #a2defe;
+  --ct-status-offer-bg: #113f40;
+  --ct-status-offer-fg: #90f4e3;
+  --ct-status-closed-bg: #283349;
+  --ct-status-closed-fg: #c0cee4;
+  --ct-danger: #ffa8ae;
+  --ct-danger-soft: #4c2436;
+  --ct-success: #82ead4;
+  --ct-success-soft: #113f40;
+  --ct-focus-color: #94bcff;
 }

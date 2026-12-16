@@ -1,0 +1,67 @@
+header .brand, .desk-top .profile { margin-right: auto; }
+.shell > header:has(.theme-switch), .workspace .desk-top:has(.theme-switch) { gap: 12px; }
+button.theme-switch {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--ct-border);
+  color: var(--ct-ink);
+  background: var(--ct-surface);
+  box-shadow: var(--ct-shadow-xs);
+}
+button.theme-switch:hover {
+  border-color: var(--ct-forest);
+  background: var(--ct-forest-soft);
+  color: var(--ct-forest);
+}
+[data-theme=dark] .brand img { filter: brightness(1.7) saturate(.8); }
+[data-theme=dark] #ct-sky stop:first-child { stop-color: #12285a; }
+[data-theme=dark] #ct-sky stop:nth-child(2) { stop-color: #3156a0; }
+[data-theme=dark] #ct-sky stop:last-child { stop-color: #77cedb; }
+[data-theme=dark] .flight-clouds { opacity: .21; }
+.shell .benefits li {
+  background: var(--ct-surface);
+  border-color: var(--ct-border-subtle);
+  box-shadow: var(--ct-shadow-md);
+}
+.shell .benefits li:nth-child(2) .symbol {
+  background: var(--ct-terracotta-soft);
+  color: var(--ct-terracotta-ink);
+}
+.shell .benefits li:nth-child(3) .symbol {
+  background: var(--ct-status-follow-bg);
+  color: var(--ct-status-follow-fg);
+}
+.shell .search-figures {
+  background: radial-gradient(ellipse at 98% 140%, #106377, transparent 56%),
+    linear-gradient(110deg, #102245, #15376b);
+  color: #eef6ff;
+  box-shadow: var(--ct-shadow-md);
+  --ct-surface: white;
+  --ct-sage-soft: #d3e2ff;
+  --ct-sage: #71eddd;
+  --ct-border-forest: #507299;
+  --ct-focus-color: #71eddd;
+}
+@media (max-width: 520px) {
+  .shell > header:has(.theme-switch), .workspace .desk-top:has(.theme-switch) { gap: 6px; }
+  .shell header .candidate-link { white-space: nowrap; padding-inline: 8px; }
+  .shell header .candidate-link svg { display: none; }
+  .workspace .desk-top .profile > span { display: none; }
+  .workspace .desk-top:has(.account-link) .profile { display: none; }
+  .workspace .desk-top .account-link { max-width: 82px; line-height: 1.15; font-size: 12px; }
+  .portal header .portal-actions { order: 2; width: 100%; }
+}
+@media (max-width: 380px) {
+  .shell header .brand { font-size: 16px; gap: 4px; }
+  .shell header .brand img { width: 26px; height: 26px; }
+  .shell header .candidate-link { padding-inline: 6px; font-size: 12px; }
+}
+@media print {
+  button.theme-switch { display: none; }
+}

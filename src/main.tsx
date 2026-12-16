@@ -21,9 +21,9 @@ import { isWorkspaceRoute } from './routes'
 import protocol from './protocol.json'
 import config from './validation.json'
 
-const Workspace = lazy(() =>
-  import('./Workspace').then(m => ({ default: m.Workspace })),
-)
+const portal = import.meta.env.VITE_PORTAL === 'yes' && import.meta.env.VITE_RELEASE !== 'yes'
+const Portal = portal ? lazy(() => import('./Portal')) : null
+const Workspace = lazy(() => import('./Workspace').then((m) => ({ default: m.Workspace })))
 
 const [first, ...others] = protocol.questions
 // Met en valeur la fin de la question. Si la formulation change, le titre reste affiché en entier.
@@ -221,7 +221,7 @@ function Signup({
                 <option value="" disabled>
                   Choisissez une réponse
                 </option>
-                {q.answers.map(item => (
+                {q.answers.map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>
@@ -268,9 +268,19 @@ export function App() {
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
+  if (Portal)
+    return (
+      <Suspense fallback={<p role="status">Ouverture de votre espace…</p>}>
+        <Portal route={route}>
+          <Landing hash={route} />
+        </Portal>
+      </Suspense>
+    )
   if (import.meta.env.VITE_RELEASE !== 'yes' && !localTest && isWorkspaceRoute(route)) {
     return (
-      <Suspense fallback={<div className="workspace-loading">Chargement de l’espace candidat…</div>}>
+      <Suspense
+        fallback={<div className="workspace-loading">Chargement de l’espace candidat…</div>}
+      >
         <Workspace route={route} />
       </Suspense>
     )
@@ -282,7 +292,7 @@ export function App() {
 function Landing({ hash }: { hash: string }) {
   const live = isLiveRoute(hash)
   const collecting = live || localTest
-  const shortcut = !collecting && hash !== '#equipe'
+  const shortcut = portal || (!collecting && hash !== '#equipe')
   const [previous] = useState(() => previousVisit(collecting))
   const [seen, show] = useState(shortcut || !!previous.answer)
   const [answer, choose] = useState(previous.answer)
@@ -319,6 +329,10 @@ function Landing({ hash }: { hash: string }) {
   }
 
   function join() {
+    if (portal) {
+      location.hash = 'inscription'
+      return
+    }
     open(true)
     dialog.current?.showModal()
   }
@@ -328,7 +342,7 @@ function Landing({ hash }: { hash: string }) {
       <a
         className="skip-link"
         href="#contenu"
-        onClick={e => {
+        onClick={(e) => {
           e.preventDefault()
           const target = document.getElementById('contenu')
           target?.focus()
@@ -343,8 +357,8 @@ function Landing({ hash }: { hash: string }) {
           <span>CandiTrack</span>
         </div>
         {import.meta.env.VITE_RELEASE !== 'yes' && !localTest && shortcut ? (
-          <a href="#espace" className="candidate-link">
-            <UserRound size={17} aria-hidden="true" /> Espace candidat
+          <a href={portal ? '#connexion' : '#espace'} className="candidate-link">
+            <UserRound size={17} aria-hidden="true" /> {portal ? 'Se connecter' : 'Espace candidat'}
           </a>
         ) : (
           <span className="state">
@@ -362,17 +376,17 @@ function Landing({ hash }: { hash: string }) {
             {seen ? (
               <>
                 <h1 ref={title} tabIndex={-1}>
-                  Votre alternance,{' '}
-                  <em>sans perdre le fil.</em>
+                  Votre alternance, <em>sans perdre le fil.</em>
                 </h1>
                 <p className="lead">
                   Moins de temps à fouiller vos mails. Avec CandiTrack, adaptez votre CV à chaque
                   offre et sachez qui relancer aujourd’hui.
                 </p>
                 <button type="button" className="primary" onClick={join}>
-                  Rejoindre la liste d’attente <ArrowRight size={20} aria-hidden="true" />
+                  {portal ? 'Créer mon compte étudiant' : 'Rejoindre la liste d’attente'}{' '}
+                  <ArrowRight size={20} aria-hidden="true" />
                 </button>
-                {!collecting && <p className="demo-hint">Démo sans envoi de données</p>}
+                {!portal && !collecting && <p className="demo-hint">Démo sans envoi de données</p>}
               </>
             ) : (
               <>
@@ -447,7 +461,7 @@ function Landing({ hash }: { hash: string }) {
       </main>
       <footer>
         <span>CandiTrack · Projet étudiant en cours de conception</span>
-        <Privacy live={live} />
+        {portal ? <a href="#confidentialite">Données personnelles</a> : <Privacy live={live} />}
       </footer>
       <dialog
         aria-label="Inscription à la liste d’attente"
@@ -476,7 +490,7 @@ function Landing({ hash }: { hash: string }) {
               <p className="step">Étape 1 sur 2</p>
               <h2>{first.title}</h2>
               <div className="choices">
-                {first.answers.map(value => (
+                {first.answers.map((value) => (
                   <button
                     type="button"
                     key={value}

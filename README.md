@@ -11,6 +11,62 @@ De l’offre d’alternance au CV personnalisé, puis au suivi des relances.
 
 </div>
 
+## Portail avec comptes
+
+Le portail se lance avec un serveur Node 24 et une base SQLite privée. La démo autonome et GitHub Pages fonctionnent séparément et restent sans collecte. Les comptes utilisent un **pseudonyme**, sans adresse électronique. Les trois questions et le calcul des visiteurs qualifiés restent propres à la campagne pédagogique.
+
+| Accès | Possibilités |
+| --- | --- |
+| Étudiant | Consulter les offres des entreprises, adapter son CV localement, conserver son suivi privé, publier un avis privé et demander un changement de statut. |
+| Entreprise | Après validation, publier les offres de son organisation, les consulter et donner son avis. Le changement de rôle remplace l’accès au suivi étudiant. |
+| Administration | Rechercher les utilisateurs par identifiant ou rôle, vérifier les demandes, les accepter ou les refuser, consulter les avis et les statistiques. Aucun droit de publication d’offre. |
+
+### Tester sur Windows avec PowerShell 7
+
+Avec Node 24, depuis le dépôt, exécuter les commandes suivantes. Utiliser uniquement des données fictives.
+
+```powershell
+npm ci
+npm run build:portal
+pwsh -NoProfile -File scripts/local.ps1 -Admin
+pwsh -NoProfile -File scripts/local.ps1
+```
+
+Le script demande deux fois le mot de passe de l’identifiant réservé `admin`, sans afficher la saisie. Une réinitialisation révoque ses sessions. Si le portail local démarre avant cette étape, le compte est réservé avec un secret aléatoire non conservé. Le script stocke la clé locale protégée par Windows DPAPI dans le dossier privé de travail hors du dépôt. Utiliser le même compte Windows pour rouvrir cette base.
+
+1. Ouvrir [le portail local](http://127.0.0.1:8790/canditrack-landing/). Créer un compte étudiant, puis ouvrir **Mon compte et avis**.
+2. Demander l’accès entreprise avec une référence professionnelle vérifiable. Dans un autre profil de navigateur, ouvrir [la connexion](http://127.0.0.1:8790/canditrack-landing/#connexion) et se connecter avec le compte admin.
+3. Vérifier l’organisation et le mandat du demandeur par un canal indépendant. Accepter ou refuser dans **Demandes entreprise**. La référence déclarée seule ne prouve aucune identité.
+4. Actualiser le compte approuvé et publier une offre. Vérifier sa présence depuis un autre compte étudiant. Les avis peuvent être modifiés ou retirés depuis le compte.
+
+Le tableau de bord compte les ouvertures de page sur 30 jours UTC, y compris les rechargements et les accès de l’équipe. Aucun identifiant de visiteur n’est associé à ce compteur. Les avis et totaux journaliers expirent après 90 jours. Les avis sont présentés sans pseudonyme mais restent liés au compte dans la base.
+
+### Quatre entreprises et huit offres fictives
+
+Une fois le portail local démarré, ouvrir un second terminal dans le dépôt avec le même compte Windows. Exécuter `npm run demo:seed` pour remplir la base de test, puis `npm run demo:company` pour ouvrir dans Chrome l’espace d’une entreprise au choix. Fermer la fenêtre pour terminer la session.
+
+| Identifiant local | Entreprise fictive | Postes en alternance |
+| --- | --- | --- |
+| `demo.kanso` | Kanso Studio | Développement React à Paris et Node.js à Nantes |
+| `demo.plume` | Atelier Plume | Design UX/UI à Lyon et marketing digital à Lille |
+| `demo.noria` | Noria Décision | Analyse de données à Bordeaux et contrôle de gestion à Toulouse |
+| `demo.lierre` | Maison Lierre | Recrutement à Rennes et commerce B2B à Strasbourg |
+
+Le script valide automatiquement ces quatre demandes dans la base de test uniquement. Une nouvelle exécution conserve les comptes et les offres existants. Un conflit d’identifiant ou des accès incorrects annulent l’import. Les mots de passe sont générés sur le PC, protégés par Windows DPAPI hors du dépôt et transmis au lanceur par entrée standard. Ne partagez jamais les fichiers de la base ni les fichiers DPAPI.
+
+Pour contrôler les quatre connexions sans ouvrir de fenêtre, exécuter `pwsh -NoProfile -File scripts/open-company.ps1 -Verify`. Pour voir les annonces, ouvrir [le catalogue étudiant](http://127.0.0.1:8790/canditrack-landing/#offres) avec un compte étudiant connecté.
+
+### Exploitation et sécurité
+
+- `npm run test:portal` vérifie les permissions, le stockage, la révocation des sessions et la séparation des données. `npm run build:portal` produit le répertoire `dist-portal`. Ne pas le servir seul.
+- Mots de passe traités par scrypt avec sel aléatoire. Jetons de session aléatoires indexés par empreinte côté serveur, cookies HttpOnly, SameSite Strict et Secure en production. Expiration absolue de 30 minutes pour l’administration et 8 heures pour les autres comptes.
+- AES-256-GCM protège les identifiants, demandes, offres, avis et suivis. Les rôles, horodatages, compteurs, liens techniques et états de validation restent lisibles par l’opérateur de la base. Le serveur et le compte système doivent donc être protégés. Ne conserver ni corps de requête, ni cookie, ni identifiant dans les journaux.
+- Prévoir une instance Node 24 avec volume persistant privé et sauvegardes chiffrées. Définir `CT_DATA_DIR` hors du dépôt et du répertoire web. Fournir `CT_MASTER_KEY` depuis un gestionnaire de secrets, avec 32 octets aléatoires en hexadécimal. Sauvegarder la clé séparément. Ne jamais utiliser un préfixe `VITE_` pour un secret.
+- En production, laisser `CT_MODE` non défini. Configurer `CT_ORIGIN` avec l’origine HTTPS exacte, sans chemin. Le proxy HTTPS sur le même hôte doit préserver Host, écraser X-Real-IP avec l’adresse cliente fiable et limiter le débit. Le processus écoute sur la boucle locale uniquement. Aucun accès public direct au port Node.
+- Avant ouverture, terminer les validations de campagne dans `src/validation.json`, approuver les traitements propres aux comptes, définir la notice publique `CT_PRIVACY_NOTICE` et `CT_PORTAL_APPROVED=yes` côté serveur. La notice doit couvrir les finalités, la base légale, les destinataires, les durées, les droits et le contact. Prévoir le traitement des demandes de suppression et de récupération auprès de l’opérateur. Il n’existe pas de récupération automatique par e-mail.
+- Sur le serveur, transmettre le mot de passe initial en entrée standard à `node server/portal.mjs --init` avec un gestionnaire de secrets, sans le mettre dans la ligne de commande. Démarrer avec `npm run portal`. L’option `--reset-admin` est réservée à l’opérateur. Ne jamais exposer ces commandes via HTTP.
+- La campagne séparée utilise également une clé `CT_MASTER_KEY` distincte en production pour chiffrer ses inscriptions et indexer les doublons. L’API refuse les anciennes bases contenant des adresses en clair. Prévoir une migration privée avant de réutiliser une telle base.
+
 > **Note de visibilité et confidentialité**  
 > Le dépôt est actuellement public sur GitHub. Ne déposez aucune donnée personnelle, transcription d’entretien, CV réel, justificatif signé ou secret dans le dépôt. La collecte réelle et la publication publique restent désactivées par défaut.
 >

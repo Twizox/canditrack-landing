@@ -1,5 +1,11 @@
 node_modules/
 dist/
+dist-portal/
+*.dpapi
+*.secret
+*.pfx
+*.backup
+*.bak
 .env*
 *.db*
 *.sqlite*

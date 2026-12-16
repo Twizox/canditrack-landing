@@ -18,7 +18,17 @@ function outside(dir) {
 outside(resolve(path))
 mkdirSync(path, { recursive: true, mode: 0o700 })
 outside(realpathSync(path))
-const file = join(path, test ? 'simulation.sqlite' : 'campagne.sqlite')
+const portal = process.argv[1]?.endsWith('portal.mjs')
+const file = join(
+  path,
+  portal
+    ? test
+      ? 'comptes-test.sqlite'
+      : 'comptes.sqlite'
+    : test
+      ? 'simulation.sqlite'
+      : 'campagne.sqlite',
+)
 if (existsSync(file)) outside(realpathSync(file))
 export const db = new DatabaseSync(file)
 if (process.platform !== 'win32') {

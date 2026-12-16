@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -365,6 +366,7 @@ function Landing({ hash }: { hash: string }) {
             <i aria-hidden="true" /> {live ? 'En conception' : 'Démonstration'}
           </span>
         )}
+        <ThemeSwitch />
       </header>
       <main id="contenu" tabIndex={-1}>
         <section className={'hero ' + (seen ? '' : 'gate')}>

@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { lazy, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowRight,
@@ -616,6 +617,7 @@ export default function Portal({ route, children }: { route: string; children: R
         ) : (
           <a href="#">Accueil</a>
         )}
+        <ThemeSwitch />
       </header>
       <main id="contenu" tabIndex={-1}>
         {state.local && <p className="portal-local">Test local · Données fictives uniquement</p>}

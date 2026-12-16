@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowRight,
@@ -530,6 +531,7 @@ export function Workspace({ route, account }: { route: string; account?: MemberS
               })}
             </span>
           )}
+          <ThemeSwitch />
         </div>
         {opportunities && account && !allOffers.length ? (
           <section className="intro">

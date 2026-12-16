@@ -2,6 +2,7 @@
 @import "./fonts.css";
 @import "./tokens.css";
 @import "./motion.css";
+@import "./theme.css";
 
 :root {
   font-family: var(--ct-font-sans);
@@ -21,8 +22,8 @@ body {
   min-height: 100svh;
   background-color: var(--ct-canvas);
   background-image:
-    radial-gradient(ellipse 60% 45% at 86% 18%, rgba(20, 92, 78, 0.065), transparent 62%),
-    radial-gradient(ellipse 46% 36% at 10% 88%, rgba(179, 75, 42, 0.045), transparent 58%);
+    radial-gradient(ellipse 60% 45% at 86% 18%, rgba(32, 84, 215, 0.065), transparent 62%),
+    radial-gradient(ellipse 46% 36% at 10% 88%, rgba(0, 170, 160, 0.045), transparent 58%);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -240,12 +241,12 @@ a:focus-visible {
 .primary {
   color: var(--ct-surface);
   background: var(--ct-forest);
-  box-shadow: 0 8px 20px -10px rgba(20, 92, 78, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 20px -10px rgba(32, 84, 215, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .primary:hover:not(:disabled) {
   background: var(--ct-forest-hover);
-  box-shadow: 0 12px 24px -10px rgba(14, 70, 59, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 24px -10px rgba(18, 60, 170, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .primary:active:not(:disabled) {
@@ -599,7 +600,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgba(19, 38, 35, 0.46);
+  background: rgba(15, 41, 90, 0.46);
   backdrop-filter: blur(4px);
 }
 

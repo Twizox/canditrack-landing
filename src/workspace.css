@@ -301,7 +301,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, var(--ct-sage-soft) 0%, rgba(229, 239, 232, 0.94) 38%, transparent 68%);
+  background: linear-gradient(90deg, var(--ct-sage-soft) 0%, var(--ct-sage-soft) 38%, transparent 68%);
 }
 
 .workspace .welcome h1 {
@@ -926,9 +926,9 @@
     gap: 3px;
     padding: 7px 2% calc(8px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--ct-border);
-    background: rgba(252, 251, 248, 0.96);
+    background: var(--ct-paper);
     backdrop-filter: blur(12px);
-    box-shadow: 0 -4px 18px rgba(19, 38, 35, 0.06);
+    box-shadow: 0 -4px 18px rgba(15, 41, 90, 0.06);
   }
   .workspace .rail nav a {
     margin: 0;
@@ -1157,7 +1157,7 @@
   }
   .welcome::after {
     background:
-      linear-gradient(90deg, var(--ct-sage-soft) 4%, rgba(229, 239, 232, 0.92) 38%, transparent 74%),
+      linear-gradient(90deg, var(--ct-sage-soft) 4%, var(--ct-sage-soft) 38%, transparent 74%),
       linear-gradient(var(--ct-sage-soft) 0%, var(--ct-sage-soft) 24%, transparent 56%);
   }
   .welcome .primary {

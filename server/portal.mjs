@@ -23,6 +23,7 @@ if (!local) {
   await import('./release.mjs')
 }
 const app = accounts(db, process.env.CT_MASTER_KEY)
+const demoKey = local && process.argv.includes('--seed-demo') ? process.env.CT_MASTER_KEY : null
 delete process.env.CT_MASTER_KEY
 const cookie = local ? 'ct_local_' + port : '__Host-ct'
 const base = '/canditrack-landing/'
@@ -119,7 +120,8 @@ async function start() {
         .map((x) => x.trim())
         .find((x) => x.startsWith(cookie + '='))
         ?.slice(cookie.length + 1)
-      const cap = action === 'workspace' && app.member(token)?.role === 'student' ? 1024 * 1024 : 24000
+      const cap =
+        action === 'workspace' && app.member(token)?.role === 'student' ? 1024 * 1024 : 24000
       let length = 0
       const chunks = []
       for await (const part of req) {
@@ -170,7 +172,21 @@ async function start() {
   server.headersTimeout = 10000
   server.listen(port, '127.0.0.1', () => console.log('CandiTrack', origin + base))
 }
-if (process.argv.includes('--init') || process.argv.includes('--reset-admin')) {
+if (process.argv.includes('--seed-demo')) {
+  if (!demoKey) throw Error('Import interdit hors du mode test.')
+  const { seedCompanies } = await import('../scripts/seed-companies.mjs')
+  let input = ''
+  for await (const part of process.stdin) input += part
+  try {
+    const result = await seedCompanies(db, app, demoKey, JSON.parse(input))
+    console.log('Ajouts dans la démo locale', result)
+  } catch {
+    console.error('Import annulé. Vérifiez le compte admin et les accès de démonstration locaux.')
+    process.exitCode = 1
+  } finally {
+    db.close()
+  }
+} else if (process.argv.includes('--init') || process.argv.includes('--reset-admin')) {
   let input = ''
   for await (const part of process.stdin) input += part
   await app.provision(input.replace(/\r?\n$/, ''), process.argv.includes('--reset-admin'))

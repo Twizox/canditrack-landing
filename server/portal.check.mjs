@@ -4,6 +4,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { accounts } from './accounts.mjs'
 import { vault } from './vault.mjs'
+import { seedCompanies } from '../scripts/seed-companies.mjs'
+import { companies, fictive } from '../scripts/companies-sample.mjs'
 
 const secret = () => randomBytes(32).toString('hex')
 const create = () => {
@@ -11,6 +13,35 @@ const create = () => {
   return { db, app: accounts(db, secret()) }
 }
 const fails = (status) => (error) => error.status === status
+test('import fictif réversible sur erreur et sans doublons à la seconde exécution', async () => {
+  const db = new DatabaseSync(':memory:')
+  const key = secret()
+  const app = accounts(db, key)
+  await app.provision(secret())
+  const credentials = Object.fromEntries(companies.map(({ name }) => [name, secret()]))
+  try {
+    await assert.rejects(seedCompanies(db, app, key, { ...credentials, [companies[1].name]: null }))
+    assert.equal(db.prepare('SELECT count(*) AS n FROM members').get().n, 1)
+    assert.equal(db.prepare('SELECT count(*) AS n FROM listings').get().n, 0)
+    assert.deepEqual(await seedCompanies(db, app, key, credentials), { companies: 4, listings: 8 })
+    assert.deepEqual(await seedCompanies(db, app, key, credentials), { companies: 0, listings: 0 })
+    assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 0)
+    const { token } = await app.authenticate('register', {
+      name: 'etudiant-catalogue',
+      password: secret(),
+    })
+    const { offers } = app.perform('catalog', app.member(token), {})
+    assert.equal(offers.length, 8)
+    for (const { company, jobs } of companies) {
+      const entries = offers.filter((o) => o.company === company)
+      assert.equal(entries.length, 2)
+      assert.ok(entries.every((o) => o.description.endsWith(fictive)))
+      assert.deepEqual(entries.map((o) => o.position).sort(), jobs.map((j) => j[0]).sort())
+    }
+  } finally {
+    db.close()
+  }
+})
 test('chiffrement authentifié et séparation des champs', () => {
   const box = vault(secret())
   const value = secret()

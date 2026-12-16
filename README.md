@@ -41,6 +41,21 @@ Le script demande deux fois le mot de passe de l’identifiant réservé `admin`
 
 Le tableau de bord compte les ouvertures de page sur 30 jours UTC, y compris les rechargements et les accès de l’équipe. Aucun identifiant de visiteur n’est associé à ce compteur. Les avis et totaux journaliers expirent après 90 jours. Les avis sont présentés sans pseudonyme mais restent liés au compte dans la base.
 
+### Quatre entreprises et huit offres fictives
+
+Une fois le portail local démarré, ouvrir un second terminal dans le dépôt avec le même compte Windows. Exécuter `npm run demo:seed` pour remplir la base de test, puis `npm run demo:company` pour ouvrir dans Chrome l’espace d’une entreprise au choix. Fermer la fenêtre pour terminer la session.
+
+| Identifiant local | Entreprise fictive | Postes en alternance |
+| --- | --- | --- |
+| `demo.kanso` | Kanso Studio | Développement React à Paris et Node.js à Nantes |
+| `demo.plume` | Atelier Plume | Design UX/UI à Lyon et marketing digital à Lille |
+| `demo.noria` | Noria Décision | Analyse de données à Bordeaux et contrôle de gestion à Toulouse |
+| `demo.lierre` | Maison Lierre | Recrutement à Rennes et commerce B2B à Strasbourg |
+
+Le script valide automatiquement ces quatre demandes dans la base de test uniquement. Une nouvelle exécution conserve les comptes et les offres existants. Un conflit d’identifiant ou des accès incorrects annulent l’import. Les mots de passe sont générés sur le PC, protégés par Windows DPAPI hors du dépôt et transmis au lanceur par entrée standard. Ne partagez jamais les fichiers de la base ni les fichiers DPAPI.
+
+Pour contrôler les quatre connexions sans ouvrir de fenêtre, exécuter `pwsh -NoProfile -File scripts/open-company.ps1 -Verify`. Pour voir les annonces, ouvrir [le catalogue étudiant](http://127.0.0.1:8790/canditrack-landing/#offres) avec un compte étudiant connecté.
+
 ### Exploitation et sécurité
 
 - `npm run test:portal` vérifie les permissions, le stockage, la révocation des sessions et la séparation des données. `npm run build:portal` produit le répertoire `dist-portal`. Ne pas le servir seul.
